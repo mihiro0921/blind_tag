@@ -508,7 +508,7 @@ document.getElementById("debugHead").addEventListener("click",function(){
       <b>ルール</b>　固定点灯エリア3箇所は破壊できない明かりだが、安全地帯ではない。鬼も中に入って撃てる。
       床の発光リングが明かりの境界で、リング内では鬼の発狂ゲージが下がる（点灯した照明エリアも同じ）。
       ただし固定エリアの中から撃った鬼はホワイトアウトして<span data-cfg="whiteoutTime">1.8</span>秒目が眩む（点灯した照明エリア内からの射撃は通常どおり）。
-      点灯した照明は鬼が破壊して消せる。鬼の目慣れは暗闇で3段階・最大まで約<span data-cfg="eyeAdaptTime">3.6</span>秒（固定エリアに入るとリセット）。鬼は暗闇の逃げ側をほとんど見分けられないが、発光と明所では正確に撃ってくる。
+      点灯した照明は鬼が破壊して消せる。点灯エリアは広く、明かりの中では鬼の発狂が下がる反面、逃げ側も見つかりやすい。照明が<span data-cfg="reachCount">6</span>個点灯するとリーチ状態になり、鬼の視界が大きく広がってマップの半分ほどが見えるようになる（6個目を破壊すれば戻る）。鬼の目慣れは暗闇で3段階・最大まで約<span data-cfg="eyeAdaptTime">3.6</span>秒で、明かりのリング内では徐々にリセットされる（固定エリアは速く、点灯エリアはゆっくり。途中で出ればその時点の残量から再び溜まる）。鬼は暗闇の逃げ側を近距離でしか見分けられないが、発光と明所では正確に撃ってくる。
       逃げは2発でダウンし、<span data-cfg="respawnTime">20</span>秒後に鬼から最も遠い復活地点（逃げスポーン／固定エリア）でHP全回復して復活する。ただし全員同時にダウンすると鬼の勝利。ミニマップに映るのは自分から<span data-cfg="minimapRange">25</span>m以内の味方と、条件を満たした敵だけ。鬼は発狂ゲージが溜まるほど画面端からノイズが侵食して視界が悪くなり、満タンで<span data-cfg="madRunTime">5</span>秒間制御不能で走り回る（何回でも起こる）。明かりで回復するとノイズも引く。
       味方には光る輪郭線が付く。未点灯の点灯装置には逃げ側だけ黄色い枠が見える（壁越しには見えない）。
       被弾すると画面の赤い弧が撃たれた方向を示す。スマホは左スティック＋右ドラッグ＋ボタンで操作、右上の❚❚でポーズ。<br>
@@ -584,7 +584,7 @@ const CONFIG = {
   lampWinCount: 7,           // 逃げ勝利に必要な点灯数（全10中7個）
   fixedAreaCount: 3,         // 固定点灯エリア
   fixedAreaRadius: 4.6,      // 固定点灯エリア半径(m)＝境界リング半径
-  lampLightRadius: 5.2,      // 点灯照明の明るい範囲(m)＝境界リング半径
+  lampLightRadius: 7.0,      // 点灯照明の明るい範囲(m)＝境界リング半径（旧5.2から拡大）
   madnessRate: 3.5,          // 発狂ゲージ 暗闇 +/秒（旧8.0から大幅に緩和）
   madnessRecover: 20.0,      // 発狂ゲージ 明所（固定/点灯エリアのリング内）-/秒
   madnessKillBonus: 35.0,    // 撃破時 -
@@ -593,8 +593,14 @@ const CONFIG = {
   madRunSpeedMultiplier: 1.3, // 発狂暴走の速度倍率
   madnessAfterMad: 38,       // 発狂終了後のゲージ値
   eyeAdaptTime: 3.6,         // 目慣れ最大まで（秒）3段階（1.2秒ごとに段階上昇）
-  hunterEyeRange: [1.2,2.0,3.0,4.5], // 目慣れ段階0〜3で暗闇の逃げを見分けられる距離(m)
-  hunterEyeRangeMax: 4.5,    // 目慣れ最大時の暗闇視認距離(m) 段階別はこの比率で縮む
+  hunterEyeRange: [3.2,4.0,5.0,6.5], // 目慣れ段階0〜3で暗闇の逃げを見分けられる距離(m)（各段階+2m）
+  hunterEyeRangeMax: 6.5,    // 目慣れ最大時の暗闇視認距離(m) 調整パネルでは段階別距離をこの比率で伸縮
+  eyeResetFixedTime: 2.4,    // 固定エリア内で目慣れが最大から0まで徐々にリセットされる時間（秒）
+  eyeResetLampTime: 4.8,     // 点灯エリア内で目慣れが最大から0まで徐々にリセットされる時間（秒）
+  reachCount: 6,             // この数だけ点灯するとリーチ（鬼の視界が広がる）
+  reachFogDensity: 0.012,    // リーチ時の鬼側フォグ（マップの5割程度が見える目安）
+  reachAmbient: 0.42,        // リーチ時の鬼側環境光
+  reachBotDarkRange: 20,     // リーチ時に鬼Botが暗闇の逃げを見分けられる距離(m・LOS/視野角必須)
   hunterGlowRange: 40,       // 発光中の逃げを見分けられる距離(m・LOS必須)
   hunterLitRange: 30,        // 明所内の逃げを見分けられる距離(m・LOS必須)
   hunterFovDeg: 115,         // 鬼の視野角(度) 背後の逃げは感知しない
@@ -631,9 +637,9 @@ const CONFIG = {
   doorMaxAngVel: 4.2,        // 角速度の上限 rad/s
   doorThickness: 0.07,       // 扉パネルの当たり厚み(m)
   fixedLightIntensity: 55,   // 固定点灯エリアの光の強さ
-  fixedLightRange: 10.0,      // 光の届く距離(m) 境界で切れるよう短め＋強い減衰
-  lampLightIntensity: 50,    // 点灯照明の光の強さ
-  lampLightRange: 10.5,       // 光の届く距離(m)
+  fixedLightRange: 13.0,      // 光の届く距離(m) 判定半径は据え置き、光の滲みだけ拡大
+  lampLightIntensity: 62,    // 点灯照明の光の強さ（範囲拡大に合わせて増強）
+  lampLightRange: 15.0,       // 光の届く距離(m)（旧10.5から拡大）
   darkFogDensity: 0.075,     // ゴーグルなし/目慣れ初期のフォグ
   goggleFogDensity: 0.0085,  // ゴーグル装着時のフォグ
   runnerCount: 5,            // 逃げ側の人数（プレイヤー含む）
@@ -3018,17 +3024,21 @@ function nearestLamp(e,filter){
 function eyeStage(h){
   return clamp(Math.floor(h.eyeAdapt/(CONFIG.eyeAdaptTime/3)),0,3);
 }
+function litCount(){ return state.lamps.filter(l=>l.on).length; }
+/* リーチ: あと1個で逃げ勝利。点灯の恩恵を鬼側にも返し、鬼の視界が広がる */
+function isReach(){ return litCount()>=CONFIG.reachCount; }
 /* 鬼が逃げ側を「見えている」と判定してよい条件（最重要仕様）:
    (a) ゴーグル定期発光中 (b) 明所（固定/点灯エリアのリング内）
    (c) 目慣れ段階に応じた近距離 ― のいずれか＋壁LOSあり、の場合のみ。 */
 function eyeRange(h){
-  return CONFIG.hunterEyeRangeMax*[0.27,0.44,0.67,1][eyeStage(h)];
+  return CONFIG.hunterEyeRange[eyeStage(h)]*(CONFIG.hunterEyeRangeMax/6.5);
 }
 function runnerVisibleToHunter(h,r){
   if(!r.alive) return false;
   const d=dist2d(h,r);
   if(r.glowing){ if(d>CONFIG.hunterGlowRange) return false; }
   else if(inLitArea(r)){ if(d>CONFIG.hunterLitRange) return false; }
+  else if(isReach()){ if(d>CONFIG.reachBotDarkRange) return false; }
   else if(d>eyeRange(h)) return false;
   // 視野角: 背後や真横の逃げは感知しない（至近1.6mは接触で気づく）
   if(d>1.6){
@@ -3386,9 +3396,16 @@ function setLamp(l,on){
   }
   updateLampDevice(v,l,on?1:0,false);
   if(on){ state.stats.lampsLitTotal++; AudioEngine.lampOn();
-    const lit=state.lamps.filter(x=>x.on).length;
-    toast("照明が点灯！ "+lit+" / "+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"エリア）",2.2);
-  }else{ AudioEngine.lampBreak(); toast("照明が破壊された…",2.2); }
+    const lit=litCount();
+    if(lit===CONFIG.reachCount)
+      toast("リーチ！ 照明"+lit+" / "+CONFIG.lampWinCount+" ― 鬼の視界が広がった！",3.2);
+    else
+      toast("照明が点灯！ "+lit+" / "+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"エリア）",2.2);
+  }else{ AudioEngine.lampBreak();
+    const lit=litCount();
+    toast(lit===CONFIG.reachCount-1
+      ?"照明が破壊された… リーチ解除、鬼の視界が戻った"
+      :"照明が破壊された…",2.6); }
 }
 
 /* ================= 移動・Bot共通 ================= */
@@ -3778,11 +3795,17 @@ function updateMechanics(dt){
       }
     }else if(inFixedArea(h)){
       h.madness=clamp(h.madness-CONFIG.madnessRecover*dt,0,CONFIG.madnessMax);
-      h.eyeAdapt=0;   // 目慣れリセットは固定エリアのみ
+      /* 目慣れリセットは瞬時ではなく徐々に（固定エリアは速め）。
+         途中で出れば、その時点の残量から暗闇で再び溜まる */
+      h.eyeAdapt=clamp(h.eyeAdapt-dt*CONFIG.eyeAdaptTime/CONFIG.eyeResetFixedTime,
+                       0,CONFIG.eyeAdaptTime);
     }else if(inLampLitArea(h)){
       // 点灯エリアのリング内でも発狂ゲージが下がる（固定と同じ速度）。
-      // 目慣れはリセットせず維持、ホワイトアウトも固定エリアのみ（従来仕様）。
+      // 目慣れは固定エリアよりゆっくり徐々にリセットされる。
+      // ホワイトアウトは固定エリアのみ（従来仕様）。
       h.madness=clamp(h.madness-CONFIG.madnessRecover*dt,0,CONFIG.madnessMax);
+      h.eyeAdapt=clamp(h.eyeAdapt-dt*CONFIG.eyeAdaptTime/CONFIG.eyeResetLampTime,
+                       0,CONFIG.eyeAdaptTime);
     }else{
       h.madness=clamp(h.madness+CONFIG.madnessRate*dt,0,CONFIG.madnessMax);
       h.eyeAdapt=clamp(h.eyeAdapt+dt,0,CONFIG.eyeAdaptTime);
@@ -4216,13 +4239,25 @@ function syncVisuals(dt){
         playerLight.distance=4.4;
       }
     }else{
-      const stage=eyeStage(p);
-      targetAmbient=0.012+stage*0.038+(inLitArea(p)?0.07:0);
-      targetHemi=0.008+stage*0.030;
-      targetFog=0.082-stage*0.014;
-      targetPlayer=0.85+stage*1.15;
+      /* 目慣れは連続量で視界に反映（徐々リセット・途中退出でも滑らか）。
+         最大時は旧仕様より約2m先まで見える明るさ・光の届く距離 */
+      const f=clamp(p.eyeAdapt/CONFIG.eyeAdaptTime,0,1);
+      targetAmbient=0.012+f*0.14+(inLitArea(p)?0.07:0);
+      targetHemi=0.008+f*0.11;
+      targetFog=0.082-f*0.052;
+      targetPlayer=0.85+f*3.9;
       fogColor=0x020101;ambColor=0xdfe6ff;playerLight.color.setHex(0xcfd8ff);
-      playerLight.distance=4.2+stage*2.0;
+      playerLight.distance=4.2+f*8.0;
+      if(isReach()&&state.phase==="playing"){
+        /* リーチ時: 鬼だけマップの5割程度が見えるようフォグを晴らす。
+           逃げ側の視界は変えない。6個目が消えれば自動で戻る */
+        targetAmbient=Math.max(targetAmbient,CONFIG.reachAmbient);
+        targetHemi=Math.max(targetHemi,0.30);
+        targetFog=Math.min(targetFog,CONFIG.reachFogDensity);
+        targetPlayer=Math.max(targetPlayer,3.0);
+        playerLight.distance=Math.max(playerLight.distance,14);
+        fogColor=0x14110a;
+      }
     }
     playerLight.position.set(view.x,1.7+view.height,view.z);
   }
@@ -4322,9 +4357,9 @@ function updateRolePlate(){
   const rn=$("roleName");
   if(state.role==="runner"){ rn.textContent="逃げ側 RUNNER"; rn.className="runner";
     $("objective").textContent="全"+CONFIG.lampTotal+"エリア中、照明"+CONFIG.lampWinCount
-      +"個を点灯させれば勝利。Gキーで暗視ゴーグル（8秒ごとに発光）。左クリック/Qで飛び蹴り。2発でダウンし"+CONFIG.respawnTime+"秒後に復活（全員同時ダウンで敗北）。Mキーで全体マップ。"; }
+      +"個を点灯させれば勝利。ただし"+CONFIG.reachCount+"個点灯（リーチ）で鬼の視界が広がる。Gキーで暗視ゴーグル（8秒ごとに発光）。左クリック/Qで飛び蹴り。2発でダウンし"+CONFIG.respawnTime+"秒後に復活（全員同時ダウンで敗北）。Mキーで全体マップ。"; }
   else{ rn.textContent="鬼側 HUNTER"; rn.className="hunter";
-    $("objective").textContent=CONFIG.lampWinCount+"個点灯を阻止するか逃げ側を全員同時にダウンさせれば勝利（ダウンした逃げは"+CONFIG.respawnTime+"秒後に復活）。暗闇で発狂ゲージが溜まり、満タンで5秒間制御不能で走り回る。Mキーで全体マップ。"; }
+    $("objective").textContent=CONFIG.lampWinCount+"個点灯を阻止するか逃げ側を全員同時にダウンさせれば勝利（ダウンした逃げは"+CONFIG.respawnTime+"秒後に復活）。"+CONFIG.reachCount+"個点灯のリーチ状態では自分の視界が大きく広がる。暗闇で発狂ゲージが溜まり、満タンで5秒間制御不能で走り回る。Mキーで全体マップ。"; }
   $("crosshair").style.display=state.role==="hunter"?"block":"none";
   $("btnActLabel").textContent=state.role==="runner"?"点灯":"射撃";
 }
@@ -4361,7 +4396,8 @@ function updateHUD(dt){
   $("timer").textContent=fmtTime(state.timeLeft);
   $("timer").className=state.timeLeft<30?"low":"";
   const lit=state.lamps.filter(l=>l.on).length;
-  $("lampLabel").textContent="照明 "+lit+"/"+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"）";
+  $("lampLabel").textContent="照明 "+lit+"/"+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"）"
+    +(lit>=CONFIG.reachCount&&state.phase==="playing"?"　リーチ！鬼視界強化中":"");
   [...$("lampPips").children].forEach((el,i)=>
     el.className="pip"+(state.lamps[i]&&state.lamps[i].on?" on":""));
   const respawnWait=state.runners.filter(r=>!r.alive).length;
@@ -4430,8 +4466,9 @@ function updateHUD(dt){
         :Math.floor(p.madness)+" / 100";
       const st=eyeStage(p);
       [...$("eyePips").children].forEach((el,i)=>el.className=i<st?"on":"");
-      $("eyeVal").textContent=inFixedArea(p)?"リセット（固定エリア）"
-        :inLampLitArea(p)?"維持（点灯エリア）":"段階 "+st+" / 3";
+      $("eyeVal").textContent=inFixedArea(p)?"徐々にリセット中（固定） 段階 "+st+" / 3"
+        :inLampLitArea(p)?"ゆっくりリセット中（点灯） 段階 "+st+" / 3"
+        :"段階 "+st+" / 3";
       const sf=$("shootFill");
       if(sf){
         if(p.reloadTimer>0){
@@ -4822,7 +4859,7 @@ if(DEV_MODE) window.__game={
     renderInfo:()=>({calls:renderer.info.render.calls,
       triangles:renderer.info.render.triangles,
       geometries:renderer.info.memory.geometries}),
-    inLampLitArea,eyeStage,
+    inLampLitArea,eyeStage,eyeRange,litCount,isReach,scene,ambient,hemi,playerLight,
     viewPistol,camera,
     projectiles:()=>({bullets:bullets.length,shells:shells.length,
       bulletPos:bullets.map(b=>b.mesh.position.toArray().map(v=>+v.toFixed(2))),
