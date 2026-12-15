@@ -487,11 +487,11 @@ document.getElementById("debugHead").addEventListener("click",function(){
       <button class="roleBtn runner selected" id="pickRunner">
         <h2>逃げ側 RUNNER</h2>
         <p>暗視ゴーグルで暗闇を見通し、全10エリアのうち照明7個を点灯させれば勝利。
-           ただし8秒ごとにゴーグルが緑に発光して位置がバレる。鬼が近づいたら飛び蹴りで吹き飛ばせる。味方Bot4人と協力。2回撃たれるとダウンし、20秒後に復活する（全員同時ダウンで敗北）。</p>
+           ただし8秒ごとにゴーグルが緑に発光して位置がバレる。鬼が近づいたら飛び蹴りで吹き飛ばせる。味方Bot4人と協力。1回撃たれるとダウンし、復活は20秒から累計ダウンごとに延びる（最大35秒。全員同時ダウンで敗北）。</p>
       </button>
       <button class="roleBtn hunter" id="pickHunter">
         <h2>鬼側 HUNTER</h2>
-        <p>制限時間まで7個点灯を阻止するか、逃げ側5人を全員同時にダウンさせれば勝利（ダウンした逃げは20秒後に復活する）。味方鬼Bot2人と協力。
+        <p>制限時間まで7個点灯を阻止するか、逃げ側5人を全員同時にダウンさせれば勝利（逃げは1発でダウンし、復活時間は累計ダウンごとに延びる）。味方鬼Bot2人と協力。
            暗闇では発狂ゲージが溜まり、満タンで5秒間制御不能で走り回る。固定点灯エリアからの射撃はホワイトアウトする。逃げの飛び蹴りに注意。</p>
       </button>
     </div>
@@ -510,18 +510,18 @@ document.getElementById("debugHead").addEventListener("click",function(){
       <b>ルール</b>　固定点灯エリア3箇所は破壊できない明かりだが、安全地帯ではない。鬼も中に入って撃てる。
       床の発光リングが明かりの境界で、リング内では鬼の発狂ゲージが下がる（点灯した照明エリアも同じ）。
       ただし固定エリアの中から撃った鬼はホワイトアウトして<span data-cfg="whiteoutTime">1.8</span>秒目が眩む（点灯した照明エリア内からの射撃は通常どおり）。
-      点灯した照明は鬼が破壊して消せる。点灯エリアは広く、明かりの中では鬼の発狂が下がる反面、逃げ側も見つかりやすい。照明が<span data-cfg="reachCount">6</span>個点灯するとリーチ状態になり、鬼の視界が大きく広がってマップの半分ほどが見えるようになる（6個目を破壊すれば戻る）。鬼の目慣れは暗闇で3段階・最大まで約<span data-cfg="eyeAdaptTime">3.6</span>秒で、明かりのリング内では徐々にリセットされる（固定エリアは速く、点灯エリアはゆっくり。途中で出ればその時点の残量から再び溜まる）。鬼は暗闇の逃げ側を近距離でしか見分けられないが、発光と明所では正確に撃ってくる。
-      逃げは2発でダウンし、<span data-cfg="respawnTime">20</span>秒後に鬼から最も遠い復活地点（逃げスポーン／固定エリア）でHP全回復して復活する。ただし全員同時にダウンすると鬼の勝利。ミニマップに映るのは自分から<span data-cfg="minimapRange">25</span>m以内の味方と、条件を満たした敵だけ。鬼は発狂ゲージが溜まるほど画面端からノイズが侵食して視界が悪くなり、満タンで<span data-cfg="madRunTime">5</span>秒間制御不能で走り回る（何回でも起こる）。明かりで回復するとノイズも引く。
+      点灯した照明は鬼が破壊して消せる。点灯エリアは広く、明かりの中では鬼の発狂が下がる反面、逃げ側も見つかりやすい。照明が<span data-cfg="reach1Count">4</span>個点灯すると鬼の視界が少し広がり、<span data-cfg="reach2Count">5</span>個でさらに、<span data-cfg="reachCount">6</span>個のリーチ状態では大きく広がってマップの半分ほどが見えるようになる（消灯すれば段階も下がる）。点灯中に鬼が近づいたり撃たれたりすると、点灯の進捗が半分に戻って中断される。破壊された照明は<span data-cfg="relightCooldown">15</span>秒間再点灯できない。鬼の目慣れは暗闇で3段階・最大まで約<span data-cfg="eyeAdaptTime">3.6</span>秒で、明かりのリング内では徐々にリセットされる（固定エリアは速く、点灯エリアはゆっくり。途中で出ればその時点の残量から再び溜まる）。鬼は暗闇の逃げ側を近距離でしか見分けられないが、発光と明所では正確に撃ってくる。
+      逃げは1発でダウンし、最初は<span data-cfg="respawnTime">20</span>秒後、チームの累計ダウンが増えるごとに復活時間が<span data-cfg="respawnEscalation">5</span>秒ずつ延びて最大<span data-cfg="respawnMaxTime">35</span>秒後に、鬼から最も遠い復活地点（逃げスポーン／固定エリア）でHP全回復して復活する。ただし全員同時にダウンすると鬼の勝利。ミニマップに映るのは自分から<span data-cfg="minimapRange">25</span>m以内の味方と、条件を満たした敵だけ。鬼は発狂ゲージが溜まるほど画面端からノイズが侵食して視界が悪くなり、満タンで<span data-cfg="madRunTime">5</span>秒間制御不能で走り回る（何回でも起こる）。明かりで回復するとノイズも引く。
       味方には光る輪郭線が付く。未点灯の点灯装置には逃げ側だけ黄色い枠が見える（壁越しには見えない）。
       被弾すると画面の赤い弧が撃たれた方向を示す。スマホは左スティック＋右ドラッグ＋ボタンで操作、右上の❚❚でポーズ。<br>
-      <b>数値</b>　点灯は<span data-cfg="channelTime">6.5</span>秒長押し（その間は無防備）／破壊は<span data-cfg="destroyTime">1.5</span>秒。
+      <b>数値</b>　点灯は<span data-cfg="channelTime">8</span>秒長押し（その間は無防備。鬼の接近・被弾で進捗半減）／破壊は<span data-cfg="destroyTime">1</span>秒、破壊後は<span data-cfg="relightCooldown">15</span>秒再点灯不可。
       ゴーグル電池は連続<span data-cfg="goggleBattery">12</span>秒、外すと<span data-cfg="goggleRecharge">1.5</span>秒で全回復。
       発光は<span data-cfg="glowInterval">8</span>秒ごとに<span data-cfg="glowDuration">0.6</span>秒。
       鬼の弾は<span data-cfg="magazine">6</span>発、リロード<span data-cfg="reloadTime">2.5</span>秒、射撃間隔<span data-cfg="shootCooldown">1</span>秒。
       飛び蹴りは硬直込みで約1秒、クールダウン<span data-cfg="kickCooldown">2.2</span>秒。
       発狂ゲージは暗闇で毎秒+<span data-cfg="madnessRate">3.5</span>、明かりのリング内で毎秒−<span data-cfg="madnessRecover">20</span>、撃破で−<span data-cfg="madnessKillBonus">35</span>、発狂後は<span data-cfg="madnessAfterMad">38</span>から再開。
       速度は逃げ<span data-cfg="runnerSpeed">5.5</span>m/s（ゴーグル時<span data-cfg="runnerGoggleSpeed">5.0</span>m/s）、鬼<span data-cfg="hunterSpeed">6.0</span>m/sで鬼の方が速い。ダッシュは<span data-cfg="dashMultiplier">1.3</span>倍。
-      制限時間は180秒（120秒にも切替可）。復活は<span data-cfg="respawnTime">20</span>秒。<br>
+      制限時間は180秒（120秒にも切替可）。復活は<span data-cfg="respawnTime">20</span>秒から累計ダウンごとに+<span data-cfg="respawnEscalation">5</span>秒（最大<span data-cfg="respawnMaxTime">35</span>秒）。逃げは1発でダウン。<br>
       <b>クレジット</b>　Businessman model: Grab3D (CC0) ／ Soldier model: Grab3D (CC0) ／ Pistol model: Crime City Weapon Pack by Simone Tortora (itch.io) ／ Ammo model: Jugger PSX Weapons Pack (CC0)
     </div>
   </div>
@@ -567,7 +567,7 @@ if(DEV_MODE) document.body.classList.add("devMode");
    仕様変更・機能追加はマイナー（v1.1.0）、不具合修正はパッチ（v1.0.1）、
    大きな変更（ルール刷新・エンジン移行等）はメジャー（v2.0.0）。
    タイトル画面の表示はこの定数から生成される。 */
-const GAME_VERSION = "v1.0.0";
+const GAME_VERSION = "v1.1.0";
 const CONFIG = {
   timeLimit: 180,            // 制限時間（秒）180 / 120 切替可
   mapWidth: 120,             // ステージ横幅の目安(m) 外形は不規則ポリゴン
@@ -584,8 +584,12 @@ const CONFIG = {
   glowInterval: 8.0,         // ゴーグル発光周期（秒）
   glowDuration: 0.6,         // 発光時間（秒）
   glowWarnTime: 1.0,         // 発光予告HUD（秒前）
-  channelTime: 6.5,          // 照明点灯操作（秒）
-  destroyTime: 1.5,          // 照明破壊操作（秒）
+  channelTime: 8.0,          // 照明点灯操作（秒）
+  destroyTime: 1.0,          // 照明破壊操作（秒）
+  relightCooldown: 15,       // 破壊後、再点灯できない時間（秒）
+  channelInterruptFactor: 0.5, // 点灯妨害時に残る進捗の割合（0.5=半減）
+  channelInterruptRadius: 3.0, // 鬼がこの距離まで近づくと点灯妨害になる(m)
+  channelInterruptLockout: 1.0, // 妨害後、点灯を再開できない時間（秒）
   interactRadius: 2.4,       // 点灯/破壊できる距離(m)
   lampTotal: 10,             // 点灯エリア総数（固定エリア3つとは別）
   lampWinCount: 7,           // 逃げ勝利に必要な点灯数（全10中7個）
@@ -604,7 +608,15 @@ const CONFIG = {
   hunterEyeRangeMax: 6.5,    // 目慣れ最大時の暗闇視認距離(m) 調整パネルでは段階別距離をこの比率で伸縮
   eyeResetFixedTime: 2.4,    // 固定エリア内で目慣れが最大から0まで徐々にリセットされる時間（秒）
   eyeResetLampTime: 4.8,     // 点灯エリア内で目慣れが最大から0まで徐々にリセットされる時間（秒）
-  reachCount: 6,             // この数だけ点灯するとリーチ（鬼の視界が広がる）
+  reach1Count: 4,            // 鬼視界強化 Lv1 が始まる点灯数
+  reach1FogDensity: 0.022,   // Lv1時の鬼側フォグ
+  reach1Ambient: 0.26,       // Lv1時の鬼側環境光
+  reach1BotDarkRange: 12,    // Lv1時に鬼Botが暗闇の逃げを見分けられる距離(m)
+  reach2Count: 5,            // 鬼視界強化 Lv2 が始まる点灯数
+  reach2FogDensity: 0.016,   // Lv2時の鬼側フォグ
+  reach2Ambient: 0.34,       // Lv2時の鬼側環境光
+  reach2BotDarkRange: 16,    // Lv2時に鬼Botが暗闇の逃げを見分けられる距離(m)
+  reachCount: 6,             // リーチ（鬼視界強化 Lv3）が始まる点灯数
   reachFogDensity: 0.012,    // リーチ時の鬼側フォグ（マップの5割程度が見える目安）
   reachAmbient: 0.42,        // リーチ時の鬼側環境光
   reachBotDarkRange: 20,     // リーチ時に鬼Botが暗闇の逃げを見分けられる距離(m・LOS/視野角必須)
@@ -651,8 +663,10 @@ const CONFIG = {
   goggleFogDensity: 0.0085,  // ゴーグル装着時のフォグ
   runnerCount: 5,            // 逃げ側の人数（プレイヤー含む）
   hunterCount: 3,            // 鬼側の人数（プレイヤー含む）
-  runnerHP: 2,               // 逃げ側HP（2回撃たれたらダウン）
-  respawnTime: 20,           // 逃げ側の復活までの時間（秒・無条件で自動復活）
+  runnerHP: 1,               // 逃げ側HP（1発でダウン）
+  respawnTime: 20,           // 逃げ側の初回復活までの時間（秒・無条件で自動復活）
+  respawnEscalation: 5,      // チーム累計ダウン1回ごとに増える復活時間（秒）
+  respawnMaxTime: 35,        // 復活時間の上限（秒）
   minimapRange: 25,          // ミニマップに味方・敵が映る距離(m)
   teammateOutlineRunner: 0x2affd5, // 味方（逃げ）の光る枠線の色（シアン緑）
   teammateOutlineHunter: 0xff6a2a, // 味方（鬼）の光る枠線の色（橙）
@@ -2562,6 +2576,7 @@ function makeRunner(i,isPlayer){
   const s=RUNNER_SPAWNS[i%RUNNER_SPAWNS.length];
   return {kind:"runner",id:i,isPlayer,x:s.x,z:s.z,yaw:s.yaw,pitch:0,alive:true,
     hp:CONFIG.runnerHP,maxHp:CONFIG.runnerHP,hurtT:0,hurtDirAngle:0,respawnTimer:0,
+    respawnDuration:CONFIG.respawnTime,downCount:0,channelLockTimer:0,
     gogglesOn:false,battery:CONFIG.goggleBattery,
     glowTimer:CONFIG.glowDuration+rand(0,1.5),glowing:false,
     channelLamp:null,speedNow:0,height:0,y:0,vy:0,grounded:true,airArc:0,animPhase:Math.random()*6,
@@ -2589,7 +2604,8 @@ function clearEntities(){
   state.runners=[]; state.hunters=[];
 }
 function resetWorld(){
-  state.lamps=LAMP_POS.map((p,i)=>({id:i,x:p.x,z:p.z,on:false,progress:0,destroyProgress:0}));
+  state.lamps=LAMP_POS.map((p,i)=>({id:i,x:p.x,z:p.z,on:false,progress:0,destroyProgress:0,
+    cooldownTimer:0,interruptCd:0}));
   lampVisuals.forEach(v=>{
     v.light.intensity=0; v.mat.emissive.setHex(0x000000); v.mat.color.setHex(0x77705c);
     v.boundary.setRadius(CONFIG.lampLightRadius);
@@ -3033,8 +3049,26 @@ function eyeStage(h){
   return clamp(Math.floor(h.eyeAdapt/(CONFIG.eyeAdaptTime/3)),0,3);
 }
 function litCount(){ return state.lamps.filter(l=>l.on).length; }
-/* リーチ: あと1個で逃げ勝利。点灯の恩恵を鬼側にも返し、鬼の視界が広がる */
-function isReach(){ return litCount()>=CONFIG.reachCount; }
+/* リーチ段階化: 点灯が進むほど鬼の視界が段階的に広がる。
+   4個=Lv1、5個=Lv2、6個=Lv3（従来のリーチ）。消灯すれば段階も下がる。 */
+function reachStage(lit){
+  const n=lit===undefined?litCount():lit;
+  if(n>=CONFIG.reachCount) return 3;
+  if(n>=CONFIG.reach2Count) return 2;
+  if(n>=CONFIG.reach1Count) return 1;
+  return 0;
+}
+function reachVision(stage){
+  const st=stage===undefined?reachStage():stage;
+  if(st>=3) return {stage:3,fog:CONFIG.reachFogDensity,ambient:CONFIG.reachAmbient,
+    hemi:0.30,botRange:CONFIG.reachBotDarkRange,playerLight:3.0,lightDistance:14};
+  if(st===2) return {stage:2,fog:CONFIG.reach2FogDensity,ambient:CONFIG.reach2Ambient,
+    hemi:0.24,botRange:CONFIG.reach2BotDarkRange,playerLight:2.5,lightDistance:12};
+  if(st===1) return {stage:1,fog:CONFIG.reach1FogDensity,ambient:CONFIG.reach1Ambient,
+    hemi:0.18,botRange:CONFIG.reach1BotDarkRange,playerLight:2.0,lightDistance:10};
+  return null;
+}
+function isReach(){ return reachStage()>=3; }
 /* 鬼が逃げ側を「見えている」と判定してよい条件（最重要仕様）:
    (a) ゴーグル定期発光中 (b) 明所（固定/点灯エリアのリング内）
    (c) 目慣れ段階に応じた近距離 ― のいずれか＋壁LOSあり、の場合のみ。 */
@@ -3046,7 +3080,7 @@ function runnerVisibleToHunter(h,r){
   const d=dist2d(h,r);
   if(r.glowing){ if(d>CONFIG.hunterGlowRange) return false; }
   else if(inLitArea(r)){ if(d>CONFIG.hunterLitRange) return false; }
-  else if(isReach()){ if(d>CONFIG.reachBotDarkRange) return false; }
+  else if(reachStage()>0){ if(d>reachVision().botRange) return false; }
   else if(d>eyeRange(h)) return false;
   // 視野角: 背後や真横の逃げは感知しない（至近1.6mは接触で気づく）
   if(d>1.6){
@@ -3099,6 +3133,10 @@ function updateKick(r,dt){
         h.kbZ=r.kickDirZ*CONFIG.kickKnockback;
         h.kbAirT=0.45;   // 吹っ飛び中の浮き上がり演出
         h.stunTimer=Math.max(h.stunTimer,CONFIG.kickStunTime);
+        if(h.channelLamp&&h.channelLamp.destroyProgress>0){
+          h.channelLamp.destroyProgress*=CONFIG.channelInterruptFactor;
+          if(h.isPlayer) toast("破壊を妨害された！ 進捗が半分に戻った",2);
+        }
         h.channelLamp=null;
         AudioEngine.kickHit();
         if(r.isPlayer) toast("飛び蹴り命中！ 鬼を吹き飛ばした",1.8);
@@ -3196,8 +3234,21 @@ function startReload(h){
   h.reloadTimer=CONFIG.reloadTime;
   if(h.isPlayer||dist2d(h,state.player)<16) AudioEngine.reload();
 }
+function interruptChannel(r,reason){
+  const l=r&&r.channelLamp;
+  if(!l||l.on||l.progress<=0) return false;
+  l.progress*=CONFIG.channelInterruptFactor;
+  l.interruptCd=Math.max(l.interruptCd||0,CONFIG.channelInterruptLockout);
+  r.channelLockTimer=Math.max(r.channelLockTimer||0,CONFIG.channelInterruptLockout);
+  r.channelLamp=null;
+  if(r.isPlayer) toast("点灯を妨害された！ 進捗が半分に戻った",2.2);
+  else if(state.role==="runner") toast("味方の点灯が妨害された！ 進捗半減",2);
+  else if(reason==="proximity") toast("点灯を妨害した！ 進捗を半分に戻した",2);
+  return true;
+}
 function damageRunner(r,hunter){
   if(!r.alive) return false;
+  interruptChannel(r,"shot");   // 点灯中に撃たれたら進捗半減（HP1なのでそのままダウン）
   r.hp=Math.max(0,r.hp-1);
   r.hurtT=1.8;
   /* 被弾方向（画面相対角: 0=正面, +90=右, 180=背後, -90=左） */
@@ -3208,13 +3259,13 @@ function damageRunner(r,hunter){
   if(r.isPlayer){
     AudioEngine.hurt();
     $("hurtFlash").style.opacity=1;
-    setTimeout(()=>$("hurtFlash").style.opacity=r.hp>0?0.35:0,320);
-    if(r.hp>0) setTimeout(()=>$("hurtFlash").style.opacity=0,900);
+    setTimeout(()=>$("hurtFlash").style.opacity=r.hp>0?0.35:0.5,320);
+    setTimeout(()=>$("hurtFlash").style.opacity=0,r.hp>0?900:1600);
   }
   if(r.hp>0){
-    /* 1発目: 負傷のみ（発狂ゲージの撃破ボーナスは適用しない） */
-    if(r.isPlayer) toast("撃たれた！ HP "+r.hp+"/"+r.maxHp+" ― あと1発でダウン",2.6);
-    else if(hunter.isPlayer) toast("命中！ あと1発で倒せる",1.8);
+    /* HP設定を上げた場合のみ到達する負傷分岐（通常はHP1で即ダウン） */
+    if(r.isPlayer) toast("撃たれた！ HP "+r.hp+"/"+r.maxHp,2.6);
+    else if(hunter.isPlayer) toast("命中！",1.8);
     else if(state.role==="runner") toast("味方が被弾！（HP "+r.hp+"/"+r.maxHp+"）",2);
     if(!r.isPlayer&&r.ai){   // Botは被弾方向から逃げる
       r.ai.mode="flee"; r.ai.fleeUntil=state.elapsed+2.6;
@@ -3227,7 +3278,12 @@ function damageRunner(r,hunter){
   }
   r.alive=false; r.gogglesOn=false; r.glowing=false; r.channelLamp=null;
   r.kickPhase="none"; r.airArc=0; r.speedNow=0;
-  r.respawnTimer=CONFIG.respawnTime;   // 無条件で一定時間後に自動復活
+  /* 復活エスカレーション: チーム累計ダウン（今回より前）ごとに+5秒、上限35秒。
+     初回は20秒、2回目25秒、3回目30秒、4回目以降35秒。 */
+  r.downCount=(r.downCount||0)+1;
+  r.respawnDuration=Math.min(CONFIG.respawnMaxTime,
+    CONFIG.respawnTime+state.stats.downs*CONFIG.respawnEscalation);
+  r.respawnTimer=r.respawnDuration;
   state.stats.downs++;
   /* 撃破ボーナスは倒したときのみ */
   if(hunter.madTimer>0) hunter.pendingMadBonus+=CONFIG.madnessKillBonus;
@@ -3235,10 +3291,10 @@ function damageRunner(r,hunter){
   AudioEngine.hit();
   const remain=runnersAlive().length;
   if(r.isPlayer) toast(remain>0
-    ?"ダウン！ "+CONFIG.respawnTime+"秒後に復活 ― 味方の視点で観戦中（逃げ残り"+remain+"人）"
-    :"ダウン！ 全員倒れた…",3);
+    ?"1発でダウン！ "+Math.ceil(r.respawnDuration)+"秒後に復活 ― 味方の視点で観戦中（逃げ残り"+remain+"人）"
+    :"1発でダウン！ 全員倒れた…",3);
   else if(state.role==="runner") toast("味方がダウン！ 逃げ残り"+remain+"人"
-    +(remain>0?"（"+CONFIG.respawnTime+"秒後に復活）":""),2.6);
+    +(remain>0?"（"+Math.ceil(r.respawnDuration)+"秒後に復活）":""),2.6);
   else if(hunter.isPlayer) toast("逃げ側をダウンさせた！ 残り"+remain+"人／発狂ゲージ -"+CONFIG.madnessKillBonus,2.2);
   else toast("味方鬼が逃げ側をダウンさせた！ 残り"+remain+"人",2.2);
   return true;
@@ -3257,7 +3313,6 @@ function hunterShoot(h){
     const need=CONFIG.botReactionTime+
       ((!t.glowing&&!inLitArea(t))?CONFIG.botReactionDarkExtra:0);
     if(h.ai.seenTime<need) return false;
-    if(t.hurtT>1.0) return false;  // 被弾直後の相手へBotが瞬時に2発目を重ねない
   }
   if(h.ammo<=0){ AudioEngine.dryFire(); startReload(h); return false; }
   h.ammo--; h.cooldown=CONFIG.shootCooldown; state.stats.shots++;
@@ -3363,8 +3418,15 @@ function hunterShoot(h){
 /* 点灯ボタン装置の見た目を状態に同期（進捗LED・レバー・ゲージ・ボタン） */
 function updateLampDevice(v,l,progress,active){
   const on=l?l.on:progress>=1;
-  const p=clamp(progress,0,1);
-  if(on){
+  const cooling=!!(l&&!l.on&&l.cooldownTimer>0);
+  const p=cooling?clamp(1-l.cooldownTimer/Math.max(0.01,CONFIG.relightCooldown),0,1)
+    :clamp(progress,0,1);
+  if(cooling){
+    const blink=0.5+0.5*Math.sin(performance.now()/180);
+    v.buttonMat.color.setHex(0x2b2b2b);
+    v.buttonMat.emissive.setHex(0xff2222);
+    v.buttonMat.emissiveIntensity=0.25+blink*0.75;
+  }else if(on){
     v.buttonMat.color.setHex(0x1d7a3a);
     v.buttonMat.emissive.setHex(0x2aff66); v.buttonMat.emissiveIntensity=1.9;
   }else if(active){
@@ -3379,7 +3441,7 @@ function updateLampDevice(v,l,progress,active){
   v.button.position.z=active?-0.222:-0.235;   // 押されている沈み込み
   v.ledMats.forEach((lm,i)=>{
     const lit=on||p>=(i+0.5)/5;
-    lm.emissive.setHex(on?0x2aff66:0xffcc44);
+    lm.emissive.setHex(cooling?0xff3333:(on?0x2aff66:0xffcc44));
     lm.emissiveIntensity=lit?1.8:0;
     lm.color.setHex(lit?0x554411:0x1c1a14);
   });
@@ -3387,7 +3449,9 @@ function updateLampDevice(v,l,progress,active){
   v.needlePivot.rotation.z=lerp(0.9,-0.9,on?1:p);
 }
 function setLamp(l,on){
+  const stageBefore=reachStage();
   l.on=on; l.progress=0; l.destroyProgress=0;
+  l.cooldownTimer=on?0:CONFIG.relightCooldown;
   if(on) state.mapRipples.push({x:l.x,z:l.z,t0:performance.now()});
   const v=lampVisuals[l.id];
   v.light.intensity=on?CONFIG.lampLightIntensity:0;
@@ -3400,20 +3464,22 @@ function setLamp(l,on){
     v.boundary.setStyle(0xffd76a,0.95,0.10,0.08);
   }else{
     v.boundary.setDashed(true);
-    v.boundary.setStyle(0xcbb26a,0.85,0.02,0);
+    v.boundary.setStyle(0x8a8a8a,0.75,0.02,0);   // クールダウン中は灰色リング
   }
   updateLampDevice(v,l,on?1:0,false);
+  const stageAfter=reachStage();
   if(on){ state.stats.lampsLitTotal++; AudioEngine.lampOn();
     const lit=litCount();
-    if(lit===CONFIG.reachCount)
-      toast("リーチ！ 照明"+lit+" / "+CONFIG.lampWinCount+" ― 鬼の視界が広がった！",3.2);
+    if(stageAfter>stageBefore)
+      toast(stageAfter>=3
+        ?"リーチ！ 照明"+lit+" / "+CONFIG.lampWinCount+" ― 鬼の視界が大きく広がった！"
+        :"照明"+lit+"個点灯 ― 鬼の視界が少し広がった（強化Lv"+stageAfter+"）",3.2);
     else
       toast("照明が点灯！ "+lit+" / "+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"エリア）",2.2);
   }else{ AudioEngine.lampBreak();
-    const lit=litCount();
-    toast(lit===CONFIG.reachCount-1
-      ?"照明が破壊された… リーチ解除、鬼の視界が戻った"
-      :"照明が破壊された…",2.6); }
+    toast(stageAfter<stageBefore
+      ?"照明が破壊された… 鬼の視界強化がLv"+stageAfter+"に戻った（再点灯まで"+CONFIG.relightCooldown+"秒）"
+      :"照明が破壊された… 再点灯まで"+CONFIG.relightCooldown+"秒",2.6); }
 }
 
 /* ================= 移動・Bot共通 ================= */
@@ -3508,7 +3574,7 @@ function updateRunnerBot(r,dt){
   const nearH=nearestHunter(r);
   const h=nearH?nearH.hunter:null;
   const hunterDist=nearH?nearH.dist:1e9;
-  const hunterNear=!!h&&hunterDist<(r.hp<=1?16:13)&&h.madTimer<=0;
+  const hunterNear=!!h&&hunterDist<16&&h.madTimer<=0;   // HP1のため早めに逃げる
   // ゴーグル管理
   const glowSoon=r.glowTimer>CONFIG.glowInterval-1.2;
   if(r.gogglesOn&&(inLitArea(r)||r.battery<0.6||(glowSoon&&hunterDist<13))) toggleGoggles(r);
@@ -3539,7 +3605,7 @@ function updateRunnerBot(r,dt){
     if(ai.mode!=="flee"){
       let best=null,bs=1e9;
       for(const l of state.lamps){
-        if(l.on) continue;
+        if(l.on||l.cooldownTimer>0) continue;   // 再点灯クールダウン中は避ける
         let score=dist2d(r,l);
         for(const o of state.runners)
           if(o!==r&&o.alive&&o.ai&&o.ai.targetLamp===l) score+=16;
@@ -3555,7 +3621,8 @@ function updateRunnerBot(r,dt){
     botSetTarget(r,ai.fleeTarget,dt); botMoveToward(r,dt,true);
   }else if(ai.targetLamp){
     const l=ai.targetLamp;
-    if(dist2d(r,l)<=CONFIG.interactRadius*0.85&&!l.on){
+    if(l.on||l.cooldownTimer>0){ ai.targetLamp=null; ai.think=0; r.speedNow=0; }
+    else if(dist2d(r,l)<=CONFIG.interactRadius*0.85&&(r.channelLockTimer||0)<=0){
       r.channelLamp=l; r.speedNow=0;
       r.yaw=angleLerp(r.yaw,Math.atan2(-(l.x-r.x),-(l.z-r.z)),dt*6);
     }else{ botSetTarget(r,l,dt); botMoveToward(r,dt,hunterDist<11); }
@@ -3747,6 +3814,7 @@ function respawnRunner(r){
 function updateMechanics(dt){
   for(const r of state.runners){
     r.hurtT=Math.max(0,r.hurtT-dt);
+    r.channelLockTimer=Math.max(0,(r.channelLockTimer||0)-dt);
     if(!r.alive){
       r.glowing=false;
       /* 復活カウントダウン（1人でも生きていれば回る。全滅は鬼勝利） */
@@ -3837,17 +3905,45 @@ function updateMechanics(dt){
   // 点灯 / 破壊チャンネル
   let anyChannel=false;
   for(const l of state.lamps){
+    l.interruptCd=Math.max(0,(l.interruptCd||0)-dt);
+    if(!l.on&&l.cooldownTimer>0){
+      l.cooldownTimer=Math.max(0,l.cooldownTimer-dt);
+      l.progress=0;
+      if(l.cooldownTimer<=0){
+        const v=lampVisuals[l.id];
+        v.boundary.setDashed(true);
+        v.boundary.setStyle(0xcbb26a,0.85,0.02,0);
+      }
+    }
+    /* 点灯妨害: 鬼が装置へ近づいたら進捗半減＋短い再開ロック。
+       連続で半減し続けないよう、妨害後は lockout の間だけ再判定しない。 */
+    if(!l.on&&l.cooldownTimer<=0&&l.progress>0&&l.interruptCd<=0){
+      const channelers=state.runners.filter(r=>r.alive&&r.channelLamp===l);
+      const intruder=channelers.length&&state.hunters.some(h=>h.alive
+        &&h.madTimer<=0&&h.stunTimer<=0
+        &&dist2d(h,l)<=CONFIG.channelInterruptRadius);
+      if(intruder){
+        /* 進捗半減は1回だけ。複数人点灯中は全員に再開ロックだけ掛ける */
+        interruptChannel(channelers[0],"proximity");
+        for(const r of channelers.slice(1)){
+          r.channelLockTimer=Math.max(r.channelLockTimer||0,CONFIG.channelInterruptLockout);
+          r.channelLamp=null;
+        }
+      }
+    }
     let channeling=false,destroying=false;
     for(const r of state.runners)
       if(r.alive&&r.grounded&&r.channelLamp===l&&r.kickPhase==="none"
+         &&(r.channelLockTimer||0)<=0&&l.cooldownTimer<=0
          &&dist2d(r,l)<=CONFIG.interactRadius+0.4) channeling=true;
     for(const h of state.hunters)
       if(h.alive&&h.grounded&&h.channelLamp===l&&h.madTimer<=0&&h.stunTimer<=0
          &&dist2d(h,l)<=CONFIG.interactRadius+0.4) destroying=true;
-    if(channeling&&!l.on){
+    if(channeling&&!l.on&&l.cooldownTimer<=0){
       l.progress+=dt/CONFIG.channelTime; anyChannel=true;
       if(l.progress>=1) setLamp(l,true);
-    }else l.progress=Math.max(0,l.progress-dt*0.6/CONFIG.channelTime);
+    }else if(l.cooldownTimer>0) l.progress=0;
+    else l.progress=Math.max(0,l.progress-dt*0.6/CONFIG.channelTime);
     if(destroying&&l.on){
       l.destroyProgress+=dt/CONFIG.destroyTime; anyChannel=true;
       if(l.destroyProgress>=1) setLamp(l,false);
@@ -3859,8 +3955,9 @@ function updateMechanics(dt){
     if(state.channelTickT<=0){ state.channelTickT=0.42; AudioEngine.channelTick(); } }
   const p=state.player;
   if(p.kind==="runner"){
-    const near=nearestLamp(p,l=>!l.on);
+    const near=nearestLamp(p,l=>!l.on&&l.cooldownTimer<=0);
     p.channelLamp=(input.actHeld&&p.alive&&p.kickPhase==="none"
+      &&(p.channelLockTimer||0)<=0
       &&near&&near.dist<=CONFIG.interactRadius)?near.lamp:null;
   }else{
     const near=nearestLamp(p,l=>l.on);
@@ -3948,7 +4045,8 @@ function syncVisuals(dt){
   /* 未点灯の点灯装置の光る枠: 逃げ側プレイヤーのみ（深度テストあり） */
   const lampOutlineOn=outlineOn&&state.player.kind==="runner";
   lampVisuals.forEach((v,i)=>{
-    const show=!!(lampOutlineOn&&state.lamps[i]&&!state.lamps[i].on);
+    const show=!!(lampOutlineOn&&state.lamps[i]&&!state.lamps[i].on
+      &&state.lamps[i].cooldownTimer<=0);
     if(v.lampOutlines) for(const o of v.lampOutlines) o.visible=show;
   });
   const playerIsHunter=state.player&&state.player.kind==="hunter"
@@ -4256,14 +4354,15 @@ function syncVisuals(dt){
       targetPlayer=0.85+f*3.9;
       fogColor=0x020101;ambColor=0xdfe6ff;playerLight.color.setHex(0xcfd8ff);
       playerLight.distance=4.2+f*8.0;
-      if(isReach()&&state.phase==="playing"){
-        /* リーチ時: 鬼だけマップの5割程度が見えるようフォグを晴らす。
-           逃げ側の視界は変えない。6個目が消えれば自動で戻る */
-        targetAmbient=Math.max(targetAmbient,CONFIG.reachAmbient);
-        targetHemi=Math.max(targetHemi,0.30);
-        targetFog=Math.min(targetFog,CONFIG.reachFogDensity);
-        targetPlayer=Math.max(targetPlayer,3.0);
-        playerLight.distance=Math.max(playerLight.distance,14);
+      const rv=state.phase==="playing"?reachVision():null;
+      if(rv){
+        /* 段階リーチ: 点灯が進むほど鬼だけ視界が広がる。
+           逃げ側の視界は変えない。消灯すれば段階も自動で戻る */
+        targetAmbient=Math.max(targetAmbient,rv.ambient);
+        targetHemi=Math.max(targetHemi,rv.hemi);
+        targetFog=Math.min(targetFog,rv.fog);
+        targetPlayer=Math.max(targetPlayer,rv.playerLight);
+        playerLight.distance=Math.max(playerLight.distance,rv.lightDistance);
         fogColor=0x14110a;
       }
     }
@@ -4365,9 +4464,9 @@ function updateRolePlate(){
   const rn=$("roleName");
   if(state.role==="runner"){ rn.textContent="逃げ側 RUNNER"; rn.className="runner";
     $("objective").textContent="全"+CONFIG.lampTotal+"エリア中、照明"+CONFIG.lampWinCount
-      +"個を点灯させれば勝利。ただし"+CONFIG.reachCount+"個点灯（リーチ）で鬼の視界が広がる。Gキーで暗視ゴーグル（8秒ごとに発光）。左クリック/Qで飛び蹴り。2発でダウンし"+CONFIG.respawnTime+"秒後に復活（全員同時ダウンで敗北）。Mキーで全体マップ。"; }
+      +"個を点灯させれば勝利。ただし"+CONFIG.reach1Count+"個から段階的に鬼の視界が広がり、"+CONFIG.reachCount+"個でリーチになる。点灯中に鬼が近づくと進捗半減。Gキーで暗視ゴーグル（8秒ごとに発光）。左クリック/Qで飛び蹴り。1発でダウンし、復活は"+CONFIG.respawnTime+"秒から累計ダウンごとに+"+CONFIG.respawnEscalation+"秒（最大"+CONFIG.respawnMaxTime+"秒）。Mキーで全体マップ。"; }
   else{ rn.textContent="鬼側 HUNTER"; rn.className="hunter";
-    $("objective").textContent=CONFIG.lampWinCount+"個点灯を阻止するか逃げ側を全員同時にダウンさせれば勝利（ダウンした逃げは"+CONFIG.respawnTime+"秒後に復活）。"+CONFIG.reachCount+"個点灯のリーチ状態では自分の視界が大きく広がる。暗闇で発狂ゲージが溜まり、満タンで5秒間制御不能で走り回る。Mキーで全体マップ。"; }
+    $("objective").textContent=CONFIG.lampWinCount+"個点灯を阻止するか逃げ側を全員同時にダウンさせれば勝利（逃げは1発でダウン、復活は累計ダウンごとに延びる）。点灯装置に近づくと点灯進捗を半分に戻せる。"+CONFIG.reach1Count+"個から段階的に自分の視界が広がり、"+CONFIG.reachCount+"個でリーチ。破壊した照明は"+CONFIG.relightCooldown+"秒再点灯できない。暗闇で発狂ゲージが溜まり、満タンで5秒間制御不能で走り回る。Mキーで全体マップ。"; }
   $("crosshair").style.display=state.role==="hunter"?"block":"none";
   $("btnActLabel").textContent=state.role==="runner"?"点灯":"射撃";
 }
@@ -4404,10 +4503,12 @@ function updateHUD(dt){
   $("timer").textContent=fmtTime(state.timeLeft);
   $("timer").className=state.timeLeft<30?"low":"";
   const lit=state.lamps.filter(l=>l.on).length;
+  const rStage=reachStage(lit);
   $("lampLabel").textContent="照明 "+lit+"/"+CONFIG.lampWinCount+"（全"+CONFIG.lampTotal+"）"
-    +(lit>=CONFIG.reachCount&&state.phase==="playing"?"　リーチ！鬼視界強化中":"");
+    +(rStage>0&&state.phase==="playing"
+      ?(rStage>=3?"　リーチ！鬼視界強化Lv3":"　鬼視界強化Lv"+rStage):"");
   [...$("lampPips").children].forEach((el,i)=>
-    el.className="pip"+(state.lamps[i]&&state.lamps[i].on?" on":""));
+    el.className="pip"+(i<lit?" on":""));
   const respawnWait=state.runners.filter(r=>!r.alive).length;
   $("countLabel").innerHTML="<span class='rc'>逃げ "+runnersAlive().length+"人"
     +(respawnWait?"（復活待ち"+respawnWait+"）":"")+"</span>／"
@@ -4513,9 +4614,20 @@ function updateHUD(dt){
     if(p.kind==="runner"&&p.alive){
       const near=nearestLamp(p,l=>!l.on);
       if(near&&near.dist<=CONFIG.interactRadius){
-        promptHtml=isTouch?"点灯ボタンを長押し":"<span class='key'>F</span>長押しで点灯";
-        chanShow=true; chanPct=near.lamp.progress;
-        chanLabel="点灯中… 離れると中断";
+        if(near.lamp.cooldownTimer>0){
+          promptHtml="再点灯まで あと "+Math.ceil(near.lamp.cooldownTimer)+" 秒";
+          chanShow=true;
+          chanPct=1-near.lamp.cooldownTimer/Math.max(0.01,CONFIG.relightCooldown);
+          chanLabel="再点灯クールダウン中…";
+        }else if((p.channelLockTimer||0)>0){
+          promptHtml="点灯を妨害された！";
+          chanShow=true; chanPct=near.lamp.progress;
+          chanLabel="進捗半減 ― 鬼から離れて再開";
+        }else{
+          promptHtml=isTouch?"点灯ボタンを長押し":"<span class='key'>F</span>長押しで点灯";
+          chanShow=true; chanPct=near.lamp.progress;
+          chanLabel="点灯中… 鬼が近づくと進捗半減";
+        }
       }
     }else if(p.kind==="hunter"){
       const near=nearestLamp(p,l=>l.on);
@@ -4578,6 +4690,8 @@ function drawMap(cv,full){
     if(l.on){
       g.fillStyle="rgba(255,215,106,0.22)"; g.fill();
       g.setLineDash([]); g.strokeStyle="rgba(255,215,106,0.9)"; g.lineWidth=1.8;
+    }else if(l.cooldownTimer>0){
+      g.setLineDash([3,5]); g.strokeStyle="rgba(150,150,150,0.8)"; g.lineWidth=1.6;
     }else{
       g.setLineDash([5,4]); g.strokeStyle="rgba(255,176,46,0.75)"; g.lineWidth=1.6;
     }
@@ -4595,6 +4709,18 @@ function drawMap(cv,full){
       g.beginPath(); g.arc(lx,lz,7,0,7);
       g.fillStyle="#ffd76a"; g.fill();
       g.strokeStyle="#fff3c4"; g.lineWidth=2; g.stroke();
+    }else if(l.cooldownTimer>0){
+      g.beginPath(); g.arc(lx,lz,6,0,7);
+      g.fillStyle="rgba(35,35,35,0.9)"; g.fill();
+      g.strokeStyle="#9a9a9a"; g.lineWidth=2.2; g.stroke();
+      g.strokeStyle="#ff5544"; g.lineWidth=2.2;
+      g.beginPath();
+      g.moveTo(lx-3.5,lz-3.5); g.lineTo(lx+3.5,lz+3.5);
+      g.moveTo(lx+3.5,lz-3.5); g.lineTo(lx-3.5,lz+3.5);
+      g.stroke();
+      g.fillStyle="#e8e2d2"; g.font="bold "+(full?14:11)+"px sans-serif";
+      g.textAlign="center";
+      g.fillText(Math.ceil(l.cooldownTimer)+"",lx,lz-10);
     }else{
       g.beginPath(); g.arc(lx,lz,6,0,7);
       g.fillStyle="rgba(20,16,8,0.85)"; g.fill();
@@ -4679,7 +4805,7 @@ function drawMap(cv,full){
   g.strokeStyle="#fff"; g.lineWidth=2; g.stroke();
   g.restore();
   if(!full) $("minimapLabel").textContent=(anyMad&&state.role==="runner")
-    ?"MAP ― 鬼が発狂暴走中！":"◆固定　○未点灯　●点灯済み（"+CONFIG.minimapRange+"m以内のみ）";
+    ?"MAP ― 鬼が発狂暴走中！":"◆固定　○未点灯　●点灯済み　✕再点灯待ち（"+CONFIG.minimapRange+"m以内のみ）";
 }
 
 /* ================= 調整パネル ================= */
@@ -4690,6 +4816,9 @@ const SLIDERS=[
   ["発光周期 秒","glowInterval",3,15,0.5],
   ["ゴーグル電池 秒","goggleBattery",4,30,1],
   ["点灯操作 秒","channelTime",0.5,12,0.5],
+  ["破壊操作 秒","destroyTime",0.2,5,0.1],
+  ["再点灯クールダウン 秒","relightCooldown",0,40,1],
+  ["点灯妨害 半径 m","channelInterruptRadius",0,8,0.5],
   ["発狂増加 /秒","madnessRate",0,12,0.5],
   ["発狂回復 /秒","madnessRecover",0,40,1],
   ["発狂暴走 秒","madRunTime",1,12,0.5],
@@ -4707,7 +4836,9 @@ const SLIDERS=[
   ["ドア開き角度上限 度","doorMaxAngleDeg",30,170,1],
   ["ドア減衰 /秒","doorDamping",0.2,5,0.1],
   ["ドアの押しやすさ","doorPushStrength",0.2,2.5,0.1],
-  ["逃げ復活時間 秒","respawnTime",5,40,1],
+  ["逃げ復活時間（初回）秒","respawnTime",5,40,1],
+  ["復活エスカレーション 秒/回","respawnEscalation",0,15,1],
+  ["復活時間上限 秒","respawnMaxTime",10,60,1],
   ["ミニマップ表示距離 m","minimapRange",10,60,5]
 ];
 function configChanged(){
@@ -4867,7 +4998,8 @@ if(DEV_MODE) window.__game={
     renderInfo:()=>({calls:renderer.info.render.calls,
       triangles:renderer.info.render.triangles,
       geometries:renderer.info.memory.geometries}),
-    inLampLitArea,eyeStage,eyeRange,litCount,isReach,scene,ambient,hemi,playerLight,
+    inLampLitArea,eyeStage,eyeRange,litCount,isReach,reachStage,reachVision,interruptChannel,
+    scene,ambient,hemi,playerLight,
     viewPistol,camera,
     projectiles:()=>({bullets:bullets.length,shells:shells.length,
       bulletPos:bullets.map(b=>b.mesh.position.toArray().map(v=>+v.toFixed(2))),
@@ -4895,7 +5027,7 @@ if(DEV_MODE) window.__game={
       } }},
   summary:()=>({phase:state.phase,role:state.role,view:state.view,
     timeLeft:Math.round(state.timeLeft),
-    lampsLit:state.lamps.filter(l=>l.on).length,
+    lampsLit:state.lamps.filter(l=>l.on).length,reachStage:reachStage(),
     lampTotal:CONFIG.lampTotal,lampWinCount:CONFIG.lampWinCount,
     runnersAlive:state.runners.filter(r=>r.alive).length,
     huntersAlive:huntersAlive().length,
