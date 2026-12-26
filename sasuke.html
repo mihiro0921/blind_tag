@@ -93,9 +93,12 @@
   /* ---------- touch controls ---------- */
   #touchUI{position:fixed;inset:0;z-index:22;pointer-events:none;display:none}
   body.touch.playing #touchUI{display:block}
-  #stickBase{position:absolute;left:26px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 30px);
-    width:108px;height:108px;border-radius:50%;border:2px solid rgba(160,220,255,.55);
-    background:rgba(10,30,55,.35);pointer-events:auto;touch-action:none}
+  #stickZone{position:absolute;left:0;top:0;bottom:0;width:38%;
+    pointer-events:auto;touch-action:none}
+  #stickBase{position:absolute;left:0;top:0;width:108px;height:108px;border-radius:50%;
+    border:2px solid rgba(160,220,255,.55);background:rgba(10,30,55,.35);
+    transform:translate(-50%,-50%);opacity:0;pointer-events:none;touch-action:none}
+  #stickBase.on{opacity:1}
   #stickKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;
     background:rgba(220,240,255,.7);transform:translate(-50%,-50%)}
   .tBtn{position:absolute;pointer-events:auto;touch-action:none;appearance:none;cursor:pointer;
@@ -146,6 +149,7 @@
 <div id="crosshair" class="hidden"></div>
 
 <div id="touchUI">
+  <div id="stickZone"></div>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <button class="tBtn" id="btnJump" type="button">ジャンプ</button>
   <button class="tBtn" id="btnGrab" type="button">掴む</button>
@@ -158,7 +162,7 @@
   <div class="panel">
     <span class="stageTag">1st STAGE</span>
     <h1 class="title">完全制覇</h1>
-    <div class="version">v1.1.0</div>
+    <div class="version">v1.1.1</div>
     <p class="lead">泥水の上の全8関門。<b>制限時間110秒</b>。<br>落ちたら終了。掴んで、振れて、離す。</p>
     <div class="viewPick" role="group" aria-label="視点選択">
       <button type="button" id="pickTPS" class="on">TPS（三人称）</button>
@@ -231,7 +235,7 @@ var player={
   facing:Math.PI, runPhase:0, dead:0
 };
 var keys={}, grabHeld=false, touchGrab=false, mouseGrab=false;
-var stick={x:0,y:0,id:null};
+var stick={x:0,y:0,id:null,cx:0,cy:0};
 var elapsed=0;
 var history=[], recAcc=0, replay=null, keepEndCam=false, replaySkipGuard=0;
 
@@ -707,8 +711,9 @@ var splash=(function(){
     c.fillStyle=gr;c.fillRect(0,0,32,32);});
   var pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.26,map:sp,color:0xc9a06a,transparent:true,depthWrite:false}));
   pts.visible=false;scene.add(pts);
-  return {pts:pts,pos:pos,vel:vel,life:0,
-    burst:function(x,y,z){
+  return {pts:pts,pos:pos,vel:vel,life:0,rate:1,
+    burst:function(x,y,z,rate){
+      this.rate=rate||1;
       for(var i=0;i<n;i++){
         pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
         var a=Math.random()*Math.PI*2,r=Math.random()*2.6;
@@ -716,8 +721,13 @@ var splash=(function(){
       }
       g.attributes.position.needsUpdate=true;pts.visible=true;this.life=1.1;
     },
+    clear:function(){
+      this.life=0;this.rate=1;pts.visible=false;
+    },
     update:function(dt){
-      if(this.life<=0)return;this.life-=dt;
+      if(this.life<=0)return;
+      dt*=this.rate; // リプレイではスローに合わせてしぶきもゆっくり動く
+      this.life-=dt;
       for(var i=0;i<n;i++){
         vel[i].y-=11*dt;
         pos[i*3]+=vel[i].x*dt;pos[i*3+1]+=vel[i].y*dt;pos[i*3+2]+=vel[i].z*dt;
@@ -880,7 +890,7 @@ function startClimb(){
 /* ================= ゲーム進行 ================= */
 var $=function(id){return document.getElementById(id);};
 var controlsHTML=isTouch
-  ? "<b>左スティック</b>移動　<b>右ドラッグ</b>視点　<b>ジャンプ</b>／<b>掴む</b>長押し"
+  ? "<b>左側タッチ</b>移動スティック　<b>右ドラッグ</b>視点　<b>ジャンプ</b>／<b>掴む</b>長押し"
   : "<b>WASD</b>移動　<b>マウス</b>視点　<b>Space</b>ジャンプ<br><b>長押し</b>掴む（離すと放す）　<b>V</b>視点　<b>R</b>リトライ";
 $("controlsText").innerHTML=controlsHTML;
 
@@ -903,7 +913,13 @@ function setView(v){
 $("pickTPS").addEventListener("click",function(){setView("TPS");});
 $("pickFPS").addEventListener("click",function(){setView("FPS");});
 
+function resetStick(){
+  stick.id=null;stick.x=0;stick.y=0;
+  $("stickBase").classList.remove("on");
+  $("stickKnob").style.transform="translate(-50%,-50%)";
+}
 function resetRun(){
+  resetStick();
   player.pos.set(START_POS.x,START_POS.y+0.9,START_POS.z);
   player.vel.set(0,0,0);
   player.grab=null;player.climbing=0;player.grounded=true;
@@ -945,6 +961,7 @@ function toTitle(){
 }
 function pauseGame(){
   if(state!=="playing")return;
+  resetStick();
   state="paused";
   $("pauseScreen").classList.remove("hidden");
   exitLock();
@@ -995,11 +1012,14 @@ function recordFrame(){
 }
 function resetReplayUI(){
   replay=null;keepEndCam=false;
+  splash.clear(); // リトライ・タイトル復帰で古いしぶきを残さない
   $("replayLabel").classList.add("hidden");
   $("replaySkip").classList.add("hidden");
   if(camera.fov!==66){camera.fov=66;camera.updateProjectionMatrix();}
 }
 function startReplay(){
+  resetStick();
+  splash.clear(); // 本プレイの落水しぶきをリプレイに持ち込まない
   if(history.length<3){endRun(false,"water");return;}
   var lastT=history[history.length-1].time;
   var frames=history.filter(function(f){return f.time>=lastT-2.1;});
@@ -1023,6 +1043,7 @@ function finishReplay(){
   if(state!=="replay")return;
   replaySkipGuard=performance.now();
   replay=null;
+  splash.clear(); // スキップ・終了時にしぶきを残さない
   $("replayLabel").classList.add("hidden");
   $("replaySkip").classList.add("hidden");
   if(camera.fov!==66){camera.fov=66;camera.updateProjectionMatrix();}
@@ -1035,6 +1056,7 @@ function updateReplay(dt){
     replay.timer-=dt;
     player.pos.y=Math.max(0.55,player.pos.y-dt*1.1);
     if(replay.timer<=0){
+      splash.clear(); // スロー再生の落水前はしぶきなし
       replay.phase="play";replay.t=0;replay.snapped=false;
       camera.fov=42;camera.updateProjectionMatrix();
       $("replayLabel").classList.remove("hidden");
@@ -1073,7 +1095,7 @@ function updateReplay(dt){
     elapsed=last.time+tau;
     if(tau>=replay.fallTau){
       player.pos.y=0.95;
-      splash.burst(player.pos.x,0.25,player.pos.z);
+      splash.burst(player.pos.x,0.25,player.pos.z,0.4); // スロー再生（0.4倍速）に合わせる
       SFX.splash();
       replay.phase="splash";replay.timer=0.95;
     }
@@ -1207,21 +1229,29 @@ $("btnView").addEventListener("click",function(){setView(view==="TPS"?"FPS":"TPS
 $("btnRetryT").addEventListener("click",function(){if(state==="playing")startRun();});
 $("btnPauseT").addEventListener("click",function(){pauseGame();});
 (function(){
-  var base=$("stickBase"),knob=$("stickKnob");
+  // フローティングスティック: 左側エリアをタッチした場所が中心になる
+  var zone=$("stickZone"),base=$("stickBase"),knob=$("stickKnob");
   function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";}
-  base.addEventListener("pointerdown",function(e){
+  zone.addEventListener("pointerdown",function(e){
+    if(stick.id!==null||state!=="playing")return; // 2本目の指では中心を奪わない
     e.preventDefault();e.stopPropagation();ensureAudio();
-    stick.id=e.pointerId;base.setPointerCapture&&base.setPointerCapture(e.pointerId);
+    stick.id=e.pointerId;stick.cx=e.clientX;stick.cy=e.clientY;
+    base.style.left=stick.cx+"px";base.style.top=stick.cy+"px";
+    base.classList.add("on");
+    try{zone.setPointerCapture&&zone.setPointerCapture(e.pointerId);}catch(err){}
     move(e);
   });
-  base.addEventListener("pointermove",function(e){if(stick.id===e.pointerId)move(e);});
-  function end(e){if(stick.id===e.pointerId){stick.id=null;stick.x=0;stick.y=0;setKnob(0,0);}}
-  base.addEventListener("pointerup",end);
-  base.addEventListener("pointercancel",end);
+  zone.addEventListener("pointermove",function(e){if(stick.id===e.pointerId)move(e);});
+  function end(e){
+    if(stick.id!==e.pointerId)return;
+    stick.id=null;stick.x=0;stick.y=0;setKnob(0,0);
+    base.classList.remove("on"); // 指を離したら消える
+  }
+  zone.addEventListener("pointerup",end);
+  zone.addEventListener("pointercancel",end);
   function move(e){
-    var r=base.getBoundingClientRect();
-    var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
-    var len=Math.hypot(dx,dy),max=r.width/2-8;
+    var dx=e.clientX-stick.cx,dy=e.clientY-stick.cy;
+    var len=Math.hypot(dx,dy),max=46; // ベース半径54px-8px（従来と同じ感度）
     if(len>max){dx*=max/len;dy*=max/len;}
     setKnob(dx,dy);
     stick.x=dx/max;stick.y=dy/max;
@@ -1612,6 +1642,8 @@ window.__kanzen={
   teleport:function(x,y,z){player.pos.set(x,y,z);player.vel.set(0,0,0);player.grab=null;},
   setYaw:function(v){yaw=v;},
   replay:function(){return state==="replay"&&replay?replay.phase:null;},
+  stick:function(){return {x:stick.x,y:stick.y,id:stick.id,cx:stick.cx,cy:stick.cy};},
+  splashVisible:function(){return splash.pts.visible&&splash.life>0;},
   skipReplay:finishReplay,
   history:function(){return history.length;}
 };
