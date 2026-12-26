@@ -15,58 +15,54 @@
   canvas{display:block}
   .hidden{display:none!important}
 
-  /* ---------- HUD ---------- */
+  /* ---------- HUD（画面端に小さく） ---------- */
   #hud{position:fixed;top:0;left:0;right:0;z-index:20;pointer-events:none;
     padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 0}
-  #hudRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .hudBox{background:rgba(4,12,24,.62);border:1px solid rgba(120,200,255,.35);
-    padding:5px 12px 6px;min-width:104px}
-  .hudLabel{font-size:10px;letter-spacing:.18em;color:#8fd3ff;font-weight:700}
-  .hudVal{font-size:26px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
-  .hudVal small{font-size:13px;font-weight:700;color:#bfe6ff}
-  #timeBox{text-align:center}
-  #timeVal.danger{color:#ff5a4e}
+  #hudRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .hudLabel{font-size:10px;letter-spacing:.14em;color:#bfe0f5;font-weight:700}
+  .hudVal{font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .hudVal small{font-size:12px;font-weight:700;color:#bfe6ff}
   #statBox{text-align:right}
-  #statBox .hudVal{font-size:17px;padding-top:4px}
-  #progWrap{margin:8px auto 0;max-width:640px}
-  #progTrack{position:relative;height:8px;background:rgba(255,255,255,.16);
-    border:1px solid rgba(140,210,255,.4)}
-  #progFill{position:absolute;left:0;top:0;bottom:0;width:0%;
-    background:linear-gradient(90deg,#19c2ff,#ffd23e)}
-  .progTick{position:absolute;top:-3px;width:2px;height:12px;background:rgba(255,255,255,.75)}
-  #progLabels{display:flex;justify-content:space-between;font-size:10px;color:#a9d8f5;
-    margin-top:3px;font-weight:700;letter-spacing:.08em}
-  #obstacleToast{position:fixed;top:19%;left:0;right:0;text-align:center;z-index:21;
-    pointer-events:none;opacity:0;transition:opacity .25s}
-  #obstacleToast .no{font-size:15px;font-weight:900;letter-spacing:.35em;color:#ffd23e;
-    text-shadow:0 2px 10px rgba(0,0,0,.8)}
-  #obstacleToast .name{font-size:clamp(26px,5vw,44px);font-weight:900;letter-spacing:.12em;
-    text-shadow:0 3px 14px rgba(0,0,0,.85)}
-  #grabHint{position:fixed;left:0;right:0;bottom:23%;text-align:center;z-index:21;
-    pointer-events:none;font-weight:900;font-size:17px;color:#ffd23e;letter-spacing:.1em;
+  #statBox .hudVal{font-size:14px;padding-top:5px}
+  #timeVal.danger{color:#ff5a4e}
+  #progWrap{margin:5px auto 0;max-width:420px}
+  #progTrack{position:relative;height:4px;background:rgba(255,255,255,.22)}
+  #progFill{position:absolute;left:0;top:0;bottom:0;width:0%;background:#ffd23e}
+  .progTick{position:absolute;top:-2px;width:2px;height:8px;background:rgba(255,255,255,.7)}
+  #obstacleNow{position:fixed;left:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+    z-index:21;pointer-events:none;font-size:13px;font-weight:800;letter-spacing:.06em;
+    color:#eaf6ff;text-shadow:0 1px 6px rgba(0,0,0,.95)}
+  #obstacleNow b{color:#ffd23e;margin-right:6px}
+  body.touch #obstacleNow{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}
+  #grabHint{position:fixed;left:0;right:0;bottom:16%;text-align:center;z-index:21;
+    pointer-events:none;font-weight:900;font-size:15px;color:#ffd23e;
     text-shadow:0 2px 8px #000;opacity:0;transition:opacity .15s}
   #crosshair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;z-index:21;
     border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 6px #000;pointer-events:none}
+  #replayLabel{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:25;
+    pointer-events:none;font-weight:900;font-size:15px;letter-spacing:.22em;
+    text-shadow:0 1px 6px rgba(0,0,0,.95)}
+  #replayLabel .dot{color:#ff3b30;margin-right:7px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  #replaySkip{position:fixed;right:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+    z-index:25;pointer-events:none;font-size:12px;font-weight:700;color:#dcefff;
+    text-shadow:0 1px 6px rgba(0,0,0,.95)}
 
   /* ---------- overlays ---------- */
   .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(ellipse at 50% 38%,rgba(6,20,40,.42),rgba(3,8,18,.78) 78%);
+    background:rgba(3,8,18,.45);
     padding:14px}
-  .panel{max-width:620px;width:100%;max-height:calc(100dvh - 28px);overflow-y:auto;
-    background:rgba(5,14,28,.88);border:1px solid rgba(120,200,255,.45);
-    box-shadow:0 18px 60px rgba(0,0,0,.6);padding:22px 26px 24px;text-align:center}
+  .panel{max-width:500px;width:100%;max-height:calc(100dvh - 28px);overflow-y:auto;
+    background:rgba(5,14,28,.82);padding:20px 24px 22px;text-align:center}
   .stageTag{display:inline-block;background:#e63b2e;color:#fff;font-weight:900;
     letter-spacing:.3em;font-size:12px;padding:4px 14px 4px 18px}
-  h1.title{margin:10px 0 2px;font-size:clamp(44px,9vw,76px);font-weight:900;
+  h1.title{margin:8px 0 2px;font-size:clamp(40px,8vw,62px);font-weight:900;
     letter-spacing:.14em;line-height:1.05;
     text-shadow:0 0 26px rgba(25,194,255,.55),0 4px 0 rgba(0,0,0,.45)}
   .version{color:#8fd3ff;font-size:12px;font-weight:700;letter-spacing:.2em}
   .lead{margin:12px 0 4px;font-size:15px;line-height:1.75;color:#dcefff}
   .lead b{color:#ffd23e}
-  .obstacles{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:13px 0 4px}
-  .obstacles span{font-size:11.5px;font-weight:700;color:#cfeaff;
-    border:1px solid rgba(120,200,255,.4);padding:3px 8px;background:rgba(20,50,85,.5)}
-  .obstacles span b{color:#ffd23e;margin-right:4px}
   .viewPick{display:flex;gap:0;justify-content:center;margin:16px 0 6px}
   .viewPick button{appearance:none;border:1px solid rgba(120,200,255,.55);background:rgba(10,30,55,.7);
     color:#cfeaff;font:inherit;font-weight:900;font-size:15px;padding:10px 22px;cursor:pointer;min-height:44px}
@@ -80,7 +76,7 @@
   .subBtn{appearance:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;
     background:rgba(16,44,76,.85);color:#dcefff;border:1px solid rgba(120,200,255,.55);
     padding:12px 30px;margin:14px 5px 0;min-height:48px}
-  .controls{margin:16px auto 0;max-width:520px;text-align:left;font-size:13px;line-height:2;
+  .controls{margin:14px auto 0;max-width:460px;text-align:center;font-size:12.5px;line-height:1.9;
     color:#bcdcf5;border-top:1px solid rgba(120,200,255,.25);padding-top:10px}
   .controls b{color:#fff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);
     padding:0 7px;margin-right:2px;font-size:12px;white-space:nowrap}
@@ -98,36 +94,34 @@
   #touchUI{position:fixed;inset:0;z-index:22;pointer-events:none;display:none}
   body.touch.playing #touchUI{display:block}
   #stickBase{position:absolute;left:26px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 30px);
-    width:128px;height:128px;border-radius:50%;border:2px solid rgba(160,220,255,.55);
+    width:108px;height:108px;border-radius:50%;border:2px solid rgba(160,220,255,.55);
     background:rgba(10,30,55,.35);pointer-events:auto;touch-action:none}
-  #stickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
-    background:rgba(220,240,255,.75);transform:translate(-50%,-50%)}
+  #stickKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;
+    background:rgba(220,240,255,.7);transform:translate(-50%,-50%)}
   .tBtn{position:absolute;pointer-events:auto;touch-action:none;appearance:none;cursor:pointer;
-    border-radius:50%;border:2px solid rgba(160,220,255,.65);background:rgba(10,30,55,.5);
+    border-radius:50%;border:2px solid rgba(160,220,255,.65);background:rgba(10,30,55,.38);
     color:#fff;font:inherit;font-weight:900}
   .tBtn:active,.tBtn.held{background:rgba(25,167,232,.75)}
-  #btnJump{right:28px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px);
-    width:88px;height:88px;font-size:16px}
-  #btnGrab{right:130px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
-    width:84px;height:84px;font-size:16px;border-color:rgba(255,210,62,.8)}
+  #btnJump{right:24px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);
+    width:72px;height:72px;font-size:14px}
+  #btnGrab{right:108px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 78px);
+    width:68px;height:68px;font-size:14px;border-color:rgba(255,210,62,.8)}
   #btnGrab.held{background:rgba(240,150,20,.85)}
-  #btnView{right:24px;top:calc(env(safe-area-inset-top,0px) + 118px);width:58px;height:58px;font-size:12px}
-  #btnRetryT{right:92px;top:calc(env(safe-area-inset-top,0px) + 118px);width:58px;height:58px;font-size:12px}
-  #btnPauseT{left:24px;top:calc(env(safe-area-inset-top,0px) + 118px);width:58px;height:58px;font-size:15px}
+  #btnView{right:18px;top:calc(env(safe-area-inset-top,0px) + 64px);width:46px;height:46px;font-size:11px}
+  #btnRetryT{right:72px;top:calc(env(safe-area-inset-top,0px) + 64px);width:46px;height:46px;font-size:10px}
+  #btnPauseT{left:18px;top:calc(env(safe-area-inset-top,0px) + 64px);width:46px;height:46px;font-size:13px}
   @media (max-height:480px){
     .panel{padding:12px 18px 14px}
     h1.title{font-size:42px}
     .lead{font-size:13px;line-height:1.55;margin-top:6px}
     .controls{line-height:1.7;font-size:12px;margin-top:9px}
     .bigBtn{padding:11px 40px;font-size:18px;margin-top:9px}
-    .obstacles{margin-top:7px}
     .viewPick{margin-top:9px}
   }
   @media (max-width:560px){
-    .hudBox{min-width:82px;padding:4px 8px 5px}
-    .hudVal{font-size:20px}
-    #statBox .hudVal{font-size:13px}
-    #progWrap{max-width:100%}
+    .hudVal{font-size:19px}
+    #statBox .hudVal{font-size:12px}
+    #progWrap{max-width:56%}
   }
 </style>
 </head>
@@ -138,19 +132,16 @@
 
 <div id="hud" class="hidden">
   <div id="hudRow">
-    <div class="hudBox"><div class="hudLabel">到達率</div>
-      <div class="hudVal"><span id="progVal">0</span><small>%</small></div></div>
-    <div class="hudBox" id="timeBox"><div class="hudLabel">残り時間</div>
+    <div><div class="hudLabel">残り時間</div>
       <div class="hudVal" id="timeVal">110.0</div></div>
-    <div class="hudBox" id="statBox"><div class="hudLabel" id="viewLabel">TPS</div>
+    <div id="statBox"><div class="hudLabel"><span id="viewLabel">TPS</span> ・ 到達率 <span id="progVal">0</span>%</div>
       <div class="hudVal"><span id="attemptVal">1</span>回目 ・ BEST <span id="bestVal">0</span>%</div></div>
   </div>
-  <div id="progWrap">
-    <div id="progTrack"><div id="progFill"></div></div>
-    <div id="progLabels"><span>START</span><span id="obstacleNow">関門1 浮島ステップ</span><span>GOAL</span></div>
-  </div>
+  <div id="progWrap"><div id="progTrack"><div id="progFill"></div></div></div>
 </div>
-<div id="obstacleToast"><div class="no" id="toastNo">関門 1 / 8</div><div class="name" id="toastName">浮島ステップ</div></div>
+<div id="obstacleNow" class="hidden"><b>関門 1/8</b>浮島ステップ</div>
+<div id="replayLabel" class="hidden"><span class="dot">●</span>REPLAY</div>
+<div id="replaySkip" class="hidden">タップでスキップ</div>
 <div id="grabHint">いま掴める！</div>
 <div id="crosshair" class="hidden"></div>
 
@@ -167,14 +158,8 @@
   <div class="panel">
     <span class="stageTag">1st STAGE</span>
     <h1 class="title">完全制覇</h1>
-    <div class="version">v1.0.0</div>
-    <p class="lead">夜の水上コース、全8関門。<b>制限時間110秒</b>、チェックポイントなし。<br>
-      水に落ちたら終了。掴んで、振れて、離すタイミングがすべてです。</p>
-    <div class="obstacles">
-      <span><b>1</b>浮島ステップ</span><span><b>2</b>回転丸太</span><span><b>3</b>振り子橋</span>
-      <span><b>4</b>跳んで掴むバー</span><span><b>5</b>ぶら下がり移動</span><span><b>6</b>ロープスイング</span>
-      <span><b>7</b>反り返る壁</span><span><b>8</b>壁登り＆ゴール</span>
-    </div>
+    <div class="version">v1.1.0</div>
+    <p class="lead">泥水の上の全8関門。<b>制限時間110秒</b>。<br>落ちたら終了。掴んで、振れて、離す。</p>
     <div class="viewPick" role="group" aria-label="視点選択">
       <button type="button" id="pickTPS" class="on">TPS（三人称）</button>
       <button type="button" id="pickFPS">FPS（一人称）</button>
@@ -191,7 +176,6 @@
     <button class="bigBtn" id="resumeBtn" type="button">再開する</button><br>
     <button class="subBtn" id="pauseRetryBtn" type="button">最初から（R）</button>
     <button class="subBtn" id="pauseTitleBtn" type="button">タイトルへ</button>
-    <div class="controls" id="controlsText2"></div>
   </div>
 </div>
 
@@ -204,7 +188,6 @@
       <div><div class="k">到達率</div><div class="v" id="endProg">0%</div></div>
       <div><div class="k">自己ベスト</div><div class="v" id="endBest">0%</div></div>
       <div><div class="k" id="endTimeKey">残り時間</div><div class="v" id="endTime">0.0</div></div>
-      <div><div class="k">挑戦回数</div><div class="v" id="endAttempts">1</div></div>
     </div>
     <button class="bigBtn" id="retryBtn" type="button">もう一度挑戦（R）</button><br>
     <button class="subBtn" id="endTitleBtn" type="button">タイトルへ</button>
@@ -239,7 +222,7 @@ if(isTouch)document.body.classList.add("touch");
 var state="title"; // title | playing | paused | ended
 var view="TPS";
 var attempts=0, bestProg=0, bestClear=null;
-var timeLeft=TIME_LIMIT, runProg=0, curObstacle=0, toastTimer=0, lastBeepSec=-1;
+var timeLeft=TIME_LIMIT, runProg=0, curObstacle=0, lastBeepSec=-1;
 var yaw=0, pitch=-0.06; // yaw=0 で -Z（コース進行方向）を向く
 var player={
   pos:new THREE.Vector3(START_POS.x,START_POS.y+0.9,START_POS.z), // 体の中心
@@ -250,6 +233,7 @@ var player={
 var keys={}, grabHeld=false, touchGrab=false, mouseGrab=false;
 var stick={x:0,y:0,id:null};
 var elapsed=0;
+var history=[], recAcc=0, replay=null, keepEndCam=false, replaySkipGuard=0;
 
 /* ================= Three.js ================= */
 var renderer=new THREE.WebGLRenderer({antialias:true});
@@ -308,15 +292,24 @@ function canvasTex(w,h,draw){
 
 /* ---------- 水面・スタジアム ---------- */
 var waterTex=canvasTex(256,256,function(g){
-  g.fillStyle="#0a3a5c";g.fillRect(0,0,256,256);
-  for(var i=0;i<340;i++){
-    g.fillStyle="rgba("+(90+Math.random()*90|0)+","+(170+Math.random()*60|0)+",255,"+(0.05+Math.random()*0.16)+")";
-    g.fillRect(Math.random()*256,Math.random()*256,8+Math.random()*34,1.6);
+  g.fillStyle="#4b3418";g.fillRect(0,0,256,256);
+  for(var i=0;i<420;i++){
+    var tone=Math.random();
+    g.fillStyle=tone<0.5
+      ?"rgba("+(110+Math.random()*60|0)+","+(78+Math.random()*38|0)+","+(34+Math.random()*20|0)+","+(0.10+Math.random()*0.22)+")"
+      :"rgba("+(52+Math.random()*30|0)+","+(36+Math.random()*20|0)+","+(16+Math.random()*12|0)+","+(0.14+Math.random()*0.26)+")";
+    g.beginPath();
+    g.ellipse(Math.random()*256,Math.random()*256,10+Math.random()*42,3+Math.random()*9,Math.random()*0.6-0.3,0,Math.PI*2);
+    g.fill();
+  }
+  for(var j=0;j<160;j++){
+    g.fillStyle="rgba(214,178,120,"+(0.05+Math.random()*0.13)+")";
+    g.fillRect(Math.random()*256,Math.random()*256,6+Math.random()*26,1.4);
   }
 });
 waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;waterTex.repeat.set(16,14);
 var water=new THREE.Mesh(new THREE.PlaneGeometry(340,280),
-  new THREE.MeshStandardMaterial({map:waterTex,color:0xcfe9ff,emissive:0x07304d,emissiveIntensity:0.55,roughness:0.22,metalness:0.25,transparent:true,opacity:0.96}));
+  new THREE.MeshStandardMaterial({map:waterTex,color:0xb99a72,emissive:0x2a1a08,emissiveIntensity:0.45,roughness:0.62,metalness:0,transparent:true,opacity:0.98}));
 water.rotation.x=-Math.PI/2;water.position.set(0,0,-48);water.receiveShadow=true;scene.add(water);
 
 // 星
@@ -331,20 +324,93 @@ water.rotation.x=-Math.PI/2;water.position.set(0,0,-48);water.receiveShadow=true
   scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.6,map:sp,transparent:true,depthWrite:false})));
 })();
 
-// 観客席シルエット
-var crowdTex=canvasTex(512,128,function(g){
-  g.fillStyle="#0d1d33";g.fillRect(0,0,512,128);
-  var cols=["#c8d8ea","#7fa8cc","#e8c9a0","#a0c4e8","#d8e4f0"];
-  for(var i=0;i<5200;i++){g.fillStyle=cols[Math.random()*cols.length|0];
-    g.globalAlpha=0.25+Math.random()*0.6;g.fillRect(Math.random()*512,Math.random()*128,2.2,2.8);}
-});
-crowdTex.wrapS=THREE.RepeatWrapping;crowdTex.repeat.set(7,1);
-[-1,1].forEach(function(s){
-  var stand=new THREE.Mesh(new THREE.BoxGeometry(7,13,190),
-    new THREE.MeshStandardMaterial({map:crowdTex,color:0x7e97b4,roughness:0.95}));
-  stand.position.set(s*26,6.5,-48);scene.add(stand);
-  box(8,0.7,190,MAT.darkSteel,s*26,13.4,-48);
-});
+// 観客席と観客（両サイド＋ゴール奥、インスタンシングで軽量に）
+var audiencePeople=[];
+(function(){
+  var terraceMat=std(0x1b2c47,0.9,0), terraceMat2=std(0x223654,0.9,0);
+  var bannerCols=[0xd63a2c,0xf2f5f8,0x14406e,0xf2c230];
+  var bannerTex=canvasTex(512,96,function(g){
+    g.fillStyle="#101f38";g.fillRect(0,0,512,96);
+    g.fillStyle="#ffffff";g.font="900 56px sans-serif";g.textAlign="center";
+    g.fillText("完全制覇  1st STAGE",256,66);
+  });
+  [-1,1].forEach(function(side){
+    for(var r=0;r<7;r++){
+      var topY=1.0+r*0.85, x=side*(9.3+r*1.08);
+      var step=box(1.14,topY,114,r%2?terraceMat2:terraceMat,x,topY/2,-47);
+      step.castShadow=false;
+      for(var z=7;z>=-101;z-=1.18){
+        if(Math.random()<0.1)continue;
+        audiencePeople.push({x:x+(Math.random()-0.5)*0.3,y:topY,z:z+(Math.random()-0.5)*0.35,
+          phase:Math.random()*Math.PI*2,amp:Math.random()<0.16?0.13:0.035,
+          rotY:side>0?-Math.PI/2:Math.PI/2});
+      }
+    }
+    // 前面のバナー帯
+    for(var bz=4;bz>=-100;bz-=8.6){
+      var seg=box(0.1,0.85,8.2,std(bannerCols[Math.abs(Math.round(bz))%4],0.7,0),side*8.62,0.55,bz);
+      seg.castShadow=false;
+    }
+    for(var tz2=-8;tz2>=-88;tz2-=26.7){
+      var bp=new THREE.Mesh(new THREE.PlaneGeometry(9.5,1.7),
+        new THREE.MeshStandardMaterial({map:bannerTex,emissive:0xffffff,emissiveMap:bannerTex,emissiveIntensity:0.35,roughness:0.8}));
+      bp.position.set(side*8.55,1.85,tz2);
+      bp.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+      scene.add(bp);
+    }
+  });
+  // ゴール奥の観客席
+  for(var r2=0;r2<6;r2++){
+    var topY2=1.0+r2*0.85, zz=-106.5-r2*1.08;
+    var step2=box(27,topY2,1.14,r2%2?terraceMat2:terraceMat,0,topY2/2,zz);
+    step2.castShadow=false;
+    for(var x2=-12.4;x2<=12.4;x2+=1.18){
+      if(Math.random()<0.1)continue;
+      audiencePeople.push({x:x2+(Math.random()-0.5)*0.35,y:topY2,z:zz+(Math.random()-0.5)*0.3,
+        phase:Math.random()*Math.PI*2,amp:Math.random()<0.16?0.13:0.035,rotY:0});
+    }
+  }
+})();
+var audienceBodies,audienceHeads;
+(function(){
+  var n=audiencePeople.length;
+  audienceBodies=new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.44,0.66,0.34),
+    new THREE.MeshStandardMaterial({roughness:0.92}),n);
+  audienceHeads=new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.165,8,6),
+    new THREE.MeshStandardMaterial({roughness:0.8}),n);
+  var clothes=[0xc8d8ea,0x7fa8cc,0xe8c9a0,0xd63a2c,0x3f6ea6,0xf2f5f8,0xf2c230,0x5a7a5e,0x8a5a7a,0x2c4566];
+  var skins=[0xe8b48c,0xd99e6e,0xc98a5a,0xf0c8a0];
+  var c=new THREE.Color();
+  for(var i=0;i<n;i++){
+    audienceBodies.setColorAt(i,c.setHex(clothes[Math.random()*clothes.length|0]));
+    audienceHeads.setColorAt(i,c.setHex(skins[Math.random()*skins.length|0]));
+  }
+  if(audienceBodies.instanceColor)audienceBodies.instanceColor.needsUpdate=true;
+  if(audienceHeads.instanceColor)audienceHeads.instanceColor.needsUpdate=true;
+  audienceBodies.frustumCulled=false;audienceHeads.frustumCulled=false;
+  scene.add(audienceBodies);scene.add(audienceHeads);
+})();
+var _audDummy=new THREE.Object3D(), _audLast=0;
+function updateAudience(){
+  var nowMs=performance.now();
+  if(nowMs-_audLast<50)return;
+  _audLast=nowMs;
+  for(var i=0;i<audiencePeople.length;i++){
+    var p=audiencePeople[i];
+    var bob=Math.abs(Math.sin(elapsed*2.3+p.phase))*p.amp;
+    _audDummy.rotation.set(0,p.rotY,Math.sin(elapsed*1.7+p.phase)*0.05);
+    _audDummy.position.set(p.x,p.y+0.42+bob,p.z);
+    _audDummy.updateMatrix();
+    audienceBodies.setMatrixAt(i,_audDummy.matrix);
+    _audDummy.position.y=p.y+0.92+bob;
+    _audDummy.updateMatrix();
+    audienceHeads.setMatrixAt(i,_audDummy.matrix);
+  }
+  audienceBodies.instanceMatrix.needsUpdate=true;
+  audienceHeads.instanceMatrix.needsUpdate=true;
+}
 // 照明塔
 for(var tz=8;tz>=-104;tz-=24){
   [-1,1].forEach(function(s){
@@ -397,12 +463,10 @@ function sign(num,name,z){
     g.fillStyle="#ffffff";g.font="900 58px sans-serif";
     g.fillText(name,256,150);
   });
-  var p=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.35),
+  var p=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.0),
     new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.55,roughness:0.7}));
-  p.position.set(4.9,3.6,z);p.rotation.y=-0.32;scene.add(p);
-  cyl(0.07,0.07,3.6,MAT.darkSteel,4.9,1.8,z,8);
-  var p2=p.clone();p2.position.x=-4.9;p2.rotation.y=0.32;scene.add(p2);
-  cyl(0.07,0.07,3.6,MAT.darkSteel,-4.9,1.8,z,8);
+  p.position.set(-5.1,3.3,z);p.rotation.y=0.3;scene.add(p);
+  cyl(0.07,0.07,3.3,MAT.darkSteel,-5.1,1.65,z,8);
 }
 
 /* スタート台 */
@@ -639,9 +703,9 @@ var splash=(function(){
   for(var i=0;i<n;i++)vel.push(new THREE.Vector3());
   var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
   var sp=canvasTex(32,32,function(c){var gr=c.createRadialGradient(16,16,0,16,16,16);
-    gr.addColorStop(0,"rgba(220,245,255,1)");gr.addColorStop(1,"rgba(220,245,255,0)");
+    gr.addColorStop(0,"rgba(196,152,96,1)");gr.addColorStop(1,"rgba(140,102,58,0)");
     c.fillStyle=gr;c.fillRect(0,0,32,32);});
-  var pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.22,map:sp,transparent:true,depthWrite:false}));
+  var pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.26,map:sp,color:0xc9a06a,transparent:true,depthWrite:false}));
   pts.visible=false;scene.add(pts);
   return {pts:pts,pos:pos,vel:vel,life:0,
     burst:function(x,y,z){
@@ -816,10 +880,9 @@ function startClimb(){
 /* ================= ゲーム進行 ================= */
 var $=function(id){return document.getElementById(id);};
 var controlsHTML=isTouch
-  ? "<b>左スティック</b>移動　<b>右ドラッグ</b>視点<br><b>ジャンプ</b>跳ぶ／ぶら下がり中は飛び移る<br><b>掴む</b>長押しで掴み、離すと放す<br><b>視点</b>TPS/FPS切替　壁の縁では<b>前進</b>で登る"
-  : "<b>W A S D</b>移動　<b>マウス</b>視点<br><b>Space</b>ジャンプ／ぶら下がり中は勢いよく飛び移る<br><b>マウス長押し</b>または<b>E長押し</b>掴む（離すと放す）<br><b>V</b>TPS/FPS切替　<b>R</b>リトライ　<b>Esc</b>一時停止<br>壁の頂部の縁を掴んだら<b>W</b>で登る";
+  ? "<b>左スティック</b>移動　<b>右ドラッグ</b>視点　<b>ジャンプ</b>／<b>掴む</b>長押し"
+  : "<b>WASD</b>移動　<b>マウス</b>視点　<b>Space</b>ジャンプ<br><b>長押し</b>掴む（離すと放す）　<b>V</b>視点　<b>R</b>リトライ";
 $("controlsText").innerHTML=controlsHTML;
-$("controlsText2").innerHTML=controlsHTML;
 
 // 進捗バーの目盛り
 OBSTACLES.forEach(function(o){
@@ -847,31 +910,35 @@ function resetRun(){
   player.grabCooldown=0;player.dead=0;player.facing=Math.PI;
   yaw=0;pitch=-0.05;
   timeLeft=TIME_LIMIT;runProg=0;curObstacle=0;lastBeepSec=-1;
-  if(state==="playing")showToast(0);
-  else $("obstacleToast").style.opacity="0";
+  showToast(0);
   updateHUD();
 }
 function startRun(){
   ensureAudio();
   attempts++;
   state="playing";
+  resetReplayUI();
   resetRun();
+  history.length=0;recAcc=0;recordFrame();
   document.body.classList.add("playing");
   $("startScreen").classList.add("hidden");
   $("pauseScreen").classList.add("hidden");
   $("endScreen").classList.add("hidden");
   $("hud").classList.remove("hidden");
+  $("obstacleNow").classList.remove("hidden");
   setView(view);
   SFX.start();
   lockPointer();
 }
 function toTitle(){
   state="title";
+  resetReplayUI();
   document.body.classList.remove("playing");
   $("startScreen").classList.remove("hidden");
   $("pauseScreen").classList.add("hidden");
   $("endScreen").classList.add("hidden");
   $("hud").classList.add("hidden");
+  $("obstacleNow").classList.add("hidden");
   $("crosshair").classList.add("hidden");
   resetRun();
   exitLock();
@@ -908,22 +975,112 @@ function endRun(cleared,reason){
     $("endTag").textContent="1st STAGE";
     $("endTitle").textContent=reason==="time"?"時間切れ":"落水";
     $("endTitle").style.color="#fff";
-    $("endLead").textContent="関門"+(curObstacle+1)+"「"+OBSTACLES[curObstacle].name+"」で終了。あと少しだったはず。";
+    $("endLead").textContent="関門"+(curObstacle+1)+"「"+OBSTACLES[curObstacle].name+"」で"+(reason==="time"?"時間切れ。":"泥水に落下。");
     $("endTimeKey").textContent="残り時間";
     $("endTime").textContent=Math.max(0,timeLeft).toFixed(1)+"秒";
     if(reason!=="water")SFX.fail();
   }
   $("endProg").textContent=(cleared?100:prog)+"%";
   $("endBest").textContent=Math.floor(bestProg)+"%";
-  $("endAttempts").textContent=attempts;
   $("endScreen").classList.remove("hidden");
+  $("obstacleNow").classList.add("hidden");
   $("crosshair").classList.add("hidden");
 }
+/* ================= 落水スローリプレイ ================= */
+function recordFrame(){
+  history.push({time:elapsed,pos:player.pos.clone(),vel:player.vel.clone(),
+    facing:player.facing,runPhase:player.runPhase,
+    grounded:player.grounded,grab:!!player.grab||player.climbing>0});
+  while(history.length&&history[0].time<elapsed-4.5)history.shift();
+}
+function resetReplayUI(){
+  replay=null;keepEndCam=false;
+  $("replayLabel").classList.add("hidden");
+  $("replaySkip").classList.add("hidden");
+  if(camera.fov!==66){camera.fov=66;camera.updateProjectionMatrix();}
+}
+function startReplay(){
+  if(history.length<3){endRun(false,"water");return;}
+  var lastT=history[history.length-1].time;
+  var frames=history.filter(function(f){return f.time>=lastT-2.1;});
+  var span=frames[frames.length-1].time-frames[0].time;
+  if(span<0.3){endRun(false,"water");return;}
+  var last=frames[frames.length-1];
+  var y0=Math.max(0.06,last.pos.y-0.9);
+  var fallTau=(last.vel.y+Math.sqrt(last.vel.y*last.vel.y+2*GRAV*(y0-0.05)))/GRAV;
+  replay={frames:frames,span:span,phase:"hold",timer:0.55,t:0,
+    fallTau:Math.min(0.7,Math.max(0.05,fallTau)),snapped:false};
+  state="replay";keepEndCam=true;
+  document.body.classList.remove("playing");
+  $("hud").classList.add("hidden");
+  $("obstacleNow").classList.add("hidden");
+  $("crosshair").classList.add("hidden");
+  $("grabHint").style.opacity="0";
+  charGroup.visible=true;fpsArms.visible=false;
+  player.grab=null;player.grounded=false;player.vel.set(0,-2,0);
+}
+function finishReplay(){
+  if(state!=="replay")return;
+  replaySkipGuard=performance.now();
+  replay=null;
+  $("replayLabel").classList.add("hidden");
+  $("replaySkip").classList.add("hidden");
+  if(camera.fov!==66){camera.fov=66;camera.updateProjectionMatrix();}
+  setView(view);
+  endRun(false,"water");
+}
+function updateReplay(dt){
+  if(!replay)return;
+  if(replay.phase==="hold"){
+    replay.timer-=dt;
+    player.pos.y=Math.max(0.55,player.pos.y-dt*1.1);
+    if(replay.timer<=0){
+      replay.phase="play";replay.t=0;replay.snapped=false;
+      camera.fov=42;camera.updateProjectionMatrix();
+      $("replayLabel").classList.remove("hidden");
+      $("replaySkip").classList.remove("hidden");
+    }
+    return;
+  }
+  if(replay.phase==="splash"){
+    replay.timer-=dt;
+    player.pos.y=Math.max(0.5,player.pos.y-dt*0.8);
+    if(replay.timer<=0)finishReplay();
+    return;
+  }
+  // phase === "play": 記録を0.4倍速で再生
+  replay.t+=dt*0.4;
+  var frames=replay.frames,last=frames[frames.length-1];
+  if(replay.t<=replay.span){
+    var i=0;
+    while(i<frames.length-2&&frames[i+1].time-frames[0].time<replay.t)i++;
+    var a=frames[i],b=frames[i+1];
+    var seg=Math.max(0.0001,b.time-a.time);
+    var k=clamp((replay.t-(a.time-frames[0].time))/seg,0,1);
+    player.pos.lerpVectors(a.pos,b.pos,k);
+    player.vel.lerpVectors(a.vel,b.vel,k);
+    player.facing=angleLerp(a.facing,b.facing,k);
+    player.runPhase=lerp(a.runPhase,b.runPhase,k);
+    player.grounded=k<0.5?a.grounded:b.grounded;
+    player.grab=(k<0.5?a.grab:b.grab)?{kind:"bar"}:null;
+    elapsed=lerp(a.time,b.time,k);
+  }else{
+    var tau=replay.t-replay.span;
+    player.pos.copy(last.pos).addScaledVector(last.vel,tau);
+    player.pos.y-=0.5*GRAV*tau*tau;
+    player.vel.copy(last.vel);player.vel.y-=GRAV*tau;
+    player.facing=last.facing;player.grounded=false;player.grab=null;
+    elapsed=last.time+tau;
+    if(tau>=replay.fallTau){
+      player.pos.y=0.95;
+      splash.burst(player.pos.x,0.25,player.pos.z);
+      SFX.splash();
+      replay.phase="splash";replay.timer=0.95;
+    }
+  }
+}
 function showToast(idx){
-  $("toastNo").textContent="関門 "+(idx+1)+" / 8";
-  $("toastName").textContent=OBSTACLES[idx].name;
-  $("obstacleToast").style.opacity="1";
-  toastTimer=1.9;
+  $("obstacleNow").innerHTML="<b>関門 "+(idx+1)+"/8</b>"+OBSTACLES[idx].name;
 }
 function updateHUD(){
   $("timeVal").textContent=Math.max(0,timeLeft).toFixed(1);
@@ -932,15 +1089,17 @@ function updateHUD(){
   $("progFill").style.width=clamp(runProg,0,100)+"%";
   $("attemptVal").textContent=Math.max(1,attempts);
   $("bestVal").textContent=Math.floor(bestProg);
-  $("obstacleNow").textContent="関門"+(curObstacle+1)+" "+OBSTACLES[curObstacle].name;
+  showToast(curObstacle);
 }
 
 $("startBtn").addEventListener("click",startRun);
-$("retryBtn").addEventListener("click",startRun);
+$("retryBtn").addEventListener("click",function(){
+  if(performance.now()-replaySkipGuard<450)return;startRun();});
 $("pauseRetryBtn").addEventListener("click",startRun);
 $("resumeBtn").addEventListener("click",resumeGame);
 $("pauseTitleBtn").addEventListener("click",toTitle);
-$("endTitleBtn").addEventListener("click",toTitle);
+$("endTitleBtn").addEventListener("click",function(){
+  if(performance.now()-replaySkipGuard<450)return;toTitle();});
 
 /* ================= 入力 ================= */
 function lockPointer(){
@@ -996,6 +1155,9 @@ function pointerEnd(e){
   if(e.pointerType==="mouse"&&e.button===0)mouseGrab=false;
   if(dragLook.id===e.pointerId)dragLook.id=null;
 }
+window.addEventListener("pointerdown",function(){
+  if(state==="replay")finishReplay();
+});
 window.addEventListener("pointerup",pointerEnd);
 window.addEventListener("pointercancel",pointerEnd);
 renderer.domElement.addEventListener("contextmenu",function(e){e.preventDefault();});
@@ -1005,6 +1167,10 @@ window.addEventListener("keydown",function(e){
   if(e.repeat)return;
   keys[e.code]=true;
   ensureAudio();
+  if(state==="replay"){
+    if(e.code==="KeyR")startRun();else finishReplay();
+    return;
+  }
   if(e.code==="Space"){
     if(state==="playing"){
       if(player.grab&&player.grab.kind!=="edge")releaseGrab(true);
@@ -1234,7 +1400,7 @@ function stepPlayer(dt){
     splash.burst(player.pos.x,0.25,player.pos.z);
     SFX.splash();
     if(navigator.vibrate)navigator.vibrate(60);
-    endRun(false,"water");return;
+    startReplay();return;
   }
 }
 
@@ -1267,11 +1433,12 @@ function updateWorld(dt){
     positionRope(ROPE.anchor,ROPE.handle);
   }
   goalBtn.position.y=WALL.topY+0.98+Math.sin(elapsed*3.2)*0.03;
+  updateAudience();
   splash.update(dt);
   // 掴める物のハイライト
   nearestGrab=(state==="playing"&&!player.grab)?findGrab():null;
   $("grabHint").style.opacity=nearestGrab?"1":"0";
-  if(nearestGrab)$("grabHint").textContent=isTouch?"いま掴める！「掴む」長押し":"いま掴める！長押しで掴む";
+  if(nearestGrab)$("grabHint").textContent="掴める！";
   grabbables.forEach(function(g){
     if(!g.mesh||!g.mesh.material.emissive)return;
     var hot=nearestGrab&&nearestGrab.g===g;
@@ -1351,6 +1518,23 @@ function updateCamera(dt){
     camera.lookAt(0,2.6,-12);
     return;
   }
+  if(state==="replay"&&replay){
+    if(replay.phase==="hold"){
+      camera.lookAt(player.pos.x,player.pos.y+0.3,player.pos.z);
+      return;
+    }
+    var sidePos=new THREE.Vector3(7.4,clamp(player.pos.y+1.1,2.1,9.5),player.pos.z+1.0);
+    if(!replay.snapped){replay.snapped=true;camPos.copy(sidePos);}
+    else camPos.lerp(sidePos,Math.min(1,dt*6));
+    camera.position.copy(camPos);
+    camera.lookAt(player.pos.x,player.pos.y+0.25,player.pos.z);
+    return;
+  }
+  if(state==="ended"&&keepEndCam){
+    camera.position.copy(camPos);
+    camera.lookAt(player.pos.x,player.pos.y+0.25,player.pos.z);
+    return;
+  }
   if(view==="FPS"){
     camera.position.set(player.pos.x,player.pos.y+0.72,player.pos.z);
     camera.rotation.order="YXZ";
@@ -1395,10 +1579,14 @@ function frame(now){
         if(timeLeft<=10.5&&sec!==lastBeepSec&&sec>0){lastBeepSec=sec;SFX.beep();}
         if(timeLeft<=0){timeLeft=0;endRun(false,"time");}
       }
+      if(state==="playing"){
+        recAcc+=dt;
+        if(recAcc>=1/30){recAcc=0;recordFrame();}
+      }
       updateHUD();
     }
-    if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("obstacleToast").style.opacity="0";}
-    updateWorld(state==="paused"?0:dt);
+    if(state==="replay")updateReplay(dt);
+    updateWorld(state==="paused"||(state==="replay"&&replay&&replay.phase==="play")?0:dt);
     updateCharacter(dt);
     updateCamera(dt);
     renderer.render(scene,camera);
@@ -1422,7 +1610,10 @@ window.__kanzen={
   view:function(){return view;},
   start:startRun,
   teleport:function(x,y,z){player.pos.set(x,y,z);player.vel.set(0,0,0);player.grab=null;},
-  setYaw:function(v){yaw=v;}
+  setYaw:function(v){yaw=v;},
+  replay:function(){return state==="replay"&&replay?replay.phase:null;},
+  skipReplay:finishReplay,
+  history:function(){return history.length;}
 };
 })();
 </script>
