@@ -149,6 +149,73 @@
     #timeBox{gap:8px;padding:4px 11px 6px}
     #progWrap{max-width:52vw}
   }
+
+  /* ---------- v1.3.0: 直角ボタン統一 / 左上デジタル経過時間 / 一画面に収まる結果 ---------- */
+  button{border-radius:0!important}
+  #hud{padding:0}
+  #hudRow{display:block}
+  #timeBox{position:absolute;left:calc(env(safe-area-inset-left,0px) + 12px);
+    top:calc(env(safe-area-inset-top,0px) + 10px);gap:10px;padding:6px 12px 8px;
+    background:rgba(2,8,16,.88);border:1px solid rgba(25,194,255,.65);
+    box-shadow:inset 0 0 18px rgba(25,194,255,.18),0 2px 10px rgba(0,0,0,.55)}
+  #elapsedVal{font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:34px;
+    letter-spacing:.06em;color:#8ff4ff;text-shadow:0 0 6px rgba(25,194,255,.95),0 0 18px rgba(25,194,255,.55)}
+  #timeVal{font-family:"Courier New",ui-monospace,monospace;font-weight:700;font-size:19px;color:#ffd23e;
+    letter-spacing:.05em;text-shadow:0 0 8px rgba(255,210,62,.6)}
+  #timeVal.danger{color:#ff5a4e;text-shadow:0 0 10px rgba(255,60,40,.8)}
+  #statBox{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);
+    top:calc(env(safe-area-inset-top,0px) + 10px);text-align:right}
+  #progWrap{position:absolute;left:calc(env(safe-area-inset-left,0px) + 12px);
+    top:calc(env(safe-area-inset-top,0px) + 66px);margin:0;width:238px;max-width:44vw}
+  #progTrack{height:5px;background:rgba(255,255,255,.22)}
+  @media (orientation:portrait){
+    #timeBox{top:calc(env(safe-area-inset-top,0px) + 46px)}
+    #statBox{top:calc(env(safe-area-inset-top,0px) + 46px)}
+    #progWrap{top:calc(env(safe-area-inset-top,0px) + 102px)}
+  }
+  /* 掴み指示: 2行（何をするか／操作名） */
+  #grabHint{border-radius:0;white-space:normal;overflow:visible;text-overflow:clip;
+    padding:9px 20px 10px;line-height:1.35;background:rgba(3,10,20,.86);
+    border:1px solid rgba(255,210,62,.8)}
+  #hintMain{font-size:19px;font-weight:900;color:#ffd23e;letter-spacing:.03em}
+  #hintSub{font-size:13px;font-weight:700;color:#eaf6ff;margin-top:2px}
+  #grabHint.urgent{background:rgba(122,52,4,.92);border-color:#ffb03a}
+  #grabHint.urgent #hintMain{color:#fff}
+  body.touch #grabHint{max-width:64vw;padding:8px 14px 9px}
+  body.touch #hintMain{font-size:17px}
+  /* タイトル簡潔化・結果画面を一画面に */
+  .panel{overflow:hidden;max-height:calc(100dvh - 20px)}
+  .overlay{padding:10px}
+  .btnRow{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:14px}
+  .btnRow .bigBtn,.btnRow .subBtn{margin:0}
+  .lead{margin:8px 0 2px}
+  .controls{margin-top:10px;padding-top:8px;line-height:1.6}
+  .tBtn{border-radius:0}
+  .tBtn::after{border-radius:0}
+  @media (max-height:520px){
+    .panel{padding:10px 20px 12px}
+    h1.title{font-size:38px;margin:4px 0 0}
+    .stageTag{font-size:11px;padding:3px 12px 3px 15px}
+    .version{font-size:11px}
+    .lead{font-size:13px;line-height:1.45;margin-top:5px}
+    .viewPick{margin:8px 0 4px}
+    .viewPick button{padding:7px 18px;min-height:38px;font-size:14px}
+    .bigBtn{padding:10px 36px;font-size:18px;min-height:46px;margin-top:8px}
+    .subBtn{padding:10px 24px;min-height:46px;font-size:14px}
+    .controls{font-size:11.5px;line-height:1.5;margin-top:8px;padding-top:6px}
+    .resultBig{font-size:36px;margin:4px 0 0}
+    .resultStats{margin:8px 0 2px;gap:8px}
+    .resultStats div{padding:5px 14px;min-width:104px}
+    .resultStats .v{font-size:21px}
+    .btnRow{margin-top:10px}
+    #elapsedVal{font-size:28px}
+    #progWrap{top:calc(env(safe-area-inset-top,0px) + 58px)}
+  }
+  @media (max-width:760px){
+    #elapsedVal{font-size:27px}
+    #timeVal{font-size:16px}
+    #progWrap{width:196px}
+  }
 </style>
 </head>
 <body>
@@ -157,23 +224,19 @@
 <div id="rotateBanner" class="hidden">スマホは横画面でプレイしてください（端末を横向きに）</div>
 
 <div id="hud" class="hidden">
-  <div id="hudRow">
-    <div><div class="hudLabel">到達率</div>
-      <div class="hudVal"><span id="progVal">0</span><small>%</small></div></div>
-    <div id="timeBox">
-      <div class="timePart"><span class="hudLabel">経過</span><span id="elapsedVal">0:00.0</span></div>
-      <div class="timeDivider"></div>
-      <div class="timePart"><span class="hudLabel">残り</span><span id="timeVal">1:50.0</span></div>
-    </div>
-    <div id="statBox"><div class="hudLabel"><span id="viewLabel">TPS</span></div>
-      <div class="hudVal"><span id="attemptVal">1</span>回目 ・ BEST <span id="bestVal">0</span>%</div></div>
+  <div id="timeBox">
+    <div class="timePart"><span class="hudLabel">経過</span><span id="elapsedVal">0:00.0</span></div>
+    <div class="timeDivider"></div>
+    <div class="timePart"><span class="hudLabel">残り</span><span id="timeVal">1:50.0</span></div>
   </div>
   <div id="progWrap"><div id="progTrack"><div id="progFill"></div></div></div>
+  <div id="statBox"><div class="hudLabel">到達率 <span id="progVal">0</span>% ・ <span id="viewLabel">TPS</span></div>
+    <div class="hudVal"><span id="attemptVal">1</span>回目 ・ BEST <span id="bestVal">0</span>%</div></div>
 </div>
 <div id="obstacleNow" class="hidden"><b>関門 1/8</b>浮島ステップ</div>
 <div id="replayLabel" class="hidden"><span class="dot">●</span>REPLAY</div>
 <div id="replaySkip" class="hidden">タップでスキップ</div>
-<div id="grabHint"></div>
+<div id="grabHint"><div id="hintMain"></div><div id="hintSub"></div></div>
 <div id="crosshair" class="hidden"></div>
 
 <div id="touchUI">
@@ -190,8 +253,8 @@
   <div class="panel">
     <span class="stageTag">1st STAGE</span>
     <h1 class="title">完全制覇</h1>
-    <div class="version">v1.2.0</div>
-    <p class="lead">泥水の上の全8関門。<b>制限時間110秒</b>。<br>落ちたら終了。掴んで、振れて、離す。</p>
+    <div class="version">v1.3.0</div>
+    <p class="lead">全8関門 ・ <b>110秒</b> ・ 落ちたら終了</p>
     <div class="viewPick" role="group" aria-label="視点選択">
       <button type="button" id="pickTPS" class="on">TPS（三人称）</button>
       <button type="button" id="pickFPS">FPS（一人称）</button>
@@ -205,9 +268,11 @@
   <div class="panel">
     <span class="stageTag">一時停止</span>
     <div class="resultBig">PAUSE</div>
-    <button class="bigBtn" id="resumeBtn" type="button">再開する</button><br>
-    <button class="subBtn" id="pauseRetryBtn" type="button">最初から（R）</button>
-    <button class="subBtn" id="pauseTitleBtn" type="button">タイトルへ</button>
+    <div class="btnRow">
+      <button class="bigBtn" id="resumeBtn" type="button">再開する</button>
+      <button class="subBtn" id="pauseRetryBtn" type="button">最初から（R）</button>
+      <button class="subBtn" id="pauseTitleBtn" type="button">タイトルへ</button>
+    </div>
   </div>
 </div>
 
@@ -221,8 +286,10 @@
       <div><div class="k">自己ベスト</div><div class="v" id="endBest">0%</div></div>
       <div><div class="k" id="endTimeKey">残り時間</div><div class="v" id="endTime">0.0</div></div>
     </div>
-    <button class="bigBtn" id="retryBtn" type="button">もう一度挑戦（R）</button><br>
-    <button class="subBtn" id="endTitleBtn" type="button">タイトルへ</button>
+    <div class="btnRow">
+      <button class="bigBtn" id="retryBtn" type="button">もう一度挑戦（R）</button>
+      <button class="subBtn" id="endTitleBtn" type="button">タイトルへ</button>
+    </div>
   </div>
 </div>
 
@@ -241,11 +308,11 @@ window.addEventListener("error",function(e){
 /* ================= 定数 ================= */
 var TIME_LIMIT=110, GRAV=18, RUN=6.2, JUMP_V=7.3;
 var START_POS={x:0,y:2.0,z:5.2};           // 足元
-var GOAL_Z=-97.5, PROG_FROM=5.2;
+var GOAL_Z=-98.6, PROG_FROM=5.2;
 var OBSTACLES=[
   {z:-1.5,name:"浮島ステップ"},{z:-17.8,name:"回転丸太"},{z:-30.5,name:"振り子橋"},
   {z:-44,name:"跳んで掴むバー"},{z:-52,name:"ぶら下がり移動"},{z:-67,name:"ロープスイング"},
-  {z:-79,name:"反り返る壁"},{z:-88,name:"壁登り＆ゴール"}
+  {z:-81,name:"千鳥ステップ"},{z:-88.2,name:"そり立つ壁"}
 ];
 var isTouch=("ontouchstart" in window)||(navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches);
 if(isTouch)document.body.classList.add("touch");
@@ -481,8 +548,10 @@ function platform(cx,cz,w,d,top,mat){
   return m;
 }
 var grabbables=[]; // {kind, getPoint(out), radius, mesh?}
-function addGrab(kind,getPoint,radius,mesh){
-  var g={kind:kind,getPoint:getPoint,radius:radius,mesh:mesh||null};
+function addGrab(kind,getPoint,radius,mesh,markerPoint){
+  if(mesh&&mesh.material&&mesh.material.clone)mesh.material=mesh.material.clone();
+  var g={kind:kind,getPoint:getPoint,radius:radius,mesh:mesh||null,
+    markerPoint:markerPoint||getPoint,marker:null};
   grabbables.push(g);return g;
 }
 function fixedPoint(x,y,z){return function(out){return out.set(x,y,z);};}
@@ -571,7 +640,7 @@ var BAR1={y:5.05,z:-49.6};
   [-1.9,1.9].forEach(function(x){cyl(0.11,0.11,5.6,MAT.darkSteel,x,2.8,BAR1.z,10);});
   var bar=cyl(0.055,0.055,3.8,MAT.orange,0,BAR1.y,BAR1.z,12);
   bar.rotation.z=Math.PI/2;
-  addGrab("bar",function(out){return out.set(clamp(player.pos.x,-1.5,1.5),BAR1.y,BAR1.z);},1.85,bar);
+  addGrab("bar",function(out){return out.set(clamp(player.pos.x,-1.5,1.5),BAR1.y,BAR1.z);},2.0,bar,fixedPoint(0,BAR1.y,BAR1.z));
 })();
 platform(0,-53.8,3.2,3,2.7);
 
@@ -594,7 +663,7 @@ var RAIL={y:5.15,z0:-66.6,z1:-56.4};
     var z=player.grab&&player.grab.kind==="rail"?player.grab.anchor.z
       :clamp(player.pos.z,RAIL.z0,RAIL.z1);
     return out.set(0,RAIL.y,z);
-  },1.85,rail);
+  },2.0,rail,fixedPoint(0,RAIL.y,RAIL.z1));
 })();
 platform(0,-68.9,3.2,3,2.7);
 
@@ -608,83 +677,88 @@ var ROPE={anchor:new THREE.Vector3(0,7.3,-74.2),len:4.15,angle:0,handle:new THRE
 var ropeMesh=cyl(0.035,0.035,1,std(0xd8c9a3,0.9,0),0,0,0,8);
 var ropeHandle=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.055,10,22),MAT.orange);
 ropeHandle.castShadow=true;scene.add(ropeHandle);
-addGrab("rope",function(out){return out.copy(ROPE.handle);},1.95,ropeHandle);
+addGrab("rope",function(out){return out.copy(ROPE.handle);},2.1,ropeHandle);
 platform(0,-79.2,3.4,3.4,2.7);
 
-/* 関門7 反り返る壁 */
-sign(7,"反り返る壁",-81.5);
-platform(0,-82.6,3.4,3.6,2.7); // 助走路（-80.9〜-84.4）
-var WARP={zTop:-88.0,zBase:-84.4,topY:6.25,baseY:2.7,half:1.7};
+/* 関門7 千鳥ステップ */
+sign(7,"千鳥ステップ",-81.5);
+[[-1.0,-82.2,2.85],[1.0,-84.6,3.0],[-1.0,-87.0,3.15]].forEach(function(s){
+  cyl(0.58,0.46,0.4,MAT.deckTop,s[0],s[2]-0.2,s[1],20);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.56,0.045,8,28),MAT.neon);
+  ring.rotation.x=Math.PI/2;ring.position.set(s[0],s[2]-0.02,s[1]);scene.add(ring);
+  cyl(0.12,0.12,s[2],MAT.darkSteel,s[0],s[2]/2-0.2,s[1],8);
+  platforms.push({kind:"island",cx:s[0],cz:s[1],r:0.58,top:s[2]});
+});
+
+/* 関門8 そり立つ壁（助走して駆け上がり、上端を掴んで登り切る） */
+sign(8,"そり立つ壁",-89.5);
+platform(0,-90.6,3.4,5.2,2.7); // 助走路（-88.0〜-93.2）
+var WARP={zTop:-96.6,zBase:-93.2,topY:7.3,baseY:2.7,half:1.9};
 function warpHeight(z){
   var t=clamp((WARP.zBase-z)/(WARP.zBase-WARP.zTop),0,1);
   return WARP.baseY+(WARP.topY-WARP.baseY)*Math.pow(t,2.1);
 }
 (function(){
-  var N=14;
+  var N=16;
   for(var i=0;i<N;i++){
     var t0=i/N,t1=(i+1)/N;
     var z0=WARP.zBase-(WARP.zBase-WARP.zTop)*t0, z1=WARP.zBase-(WARP.zBase-WARP.zTop)*t1;
     var y0=warpHeight(z0),y1=warpHeight(z1);
     var len=Math.hypot(z1-z0,y1-y0)+0.06;
     var seg=box(WARP.half*2,0.32,len,i%2?MAT.deck:MAT.deckTop,0,(y0+y1)/2-0.14,(z0+z1)/2);
-    seg.rotation.x=Math.atan2(y1-y0,z0-z1); // -Z側（奥）が高くなる傾き
+    seg.rotation.x=Math.atan2(y1-y0,z0-z1);
   }
-  // 側壁
+  // 駆け上がる方向を示す発光ライン（壁面の中央と両端）
+  [-1.25,0,1.25].forEach(function(x){
+    for(var i=0;i<N;i++){
+      var t=(i+0.5)/N,z=WARP.zBase-(WARP.zBase-WARP.zTop)*t,y=warpHeight(z);
+      var strip=box(0.14,0.05,0.3,MAT.neon,x,y+0.03,z);
+      strip.rotation.x=Math.atan2(warpHeight(z-0.17)-warpHeight(z+0.17),0.34);
+      strip.castShadow=false;
+    }
+  });
+  // 側壁と背面の支え
   [-1,1].forEach(function(s){
     for(var i=0;i<N;i++){
       var t=i/N,z=WARP.zBase-(WARP.zBase-WARP.zTop)*t,y=warpHeight(z);
       box(0.16,Math.max(0.4,y),0.34,MAT.darkSteel,s*(WARP.half+0.08),y/2,z);
     }
   });
-  var lip=cyl(0.06,0.06,WARP.half*2,MAT.orange,0,WARP.topY+0.06,WARP.zTop+0.05,10);
+  box(3.9,7.3,0.5,MAT.darkSteel,0,3.65,WARP.zTop-0.35);
+  var lip=cyl(0.07,0.07,WARP.half*2,MAT.orange,0,WARP.topY+0.06,WARP.zTop+0.05,10);
   lip.rotation.z=Math.PI/2;
   addGrab("edge",function(out){
-    return out.set(clamp(player.pos.x,-1.4,1.4),WARP.topY+0.1,WARP.zTop+0.05);
-  },1.7,lip);
+    return out.set(clamp(player.pos.x,-1.5,1.5),WARP.topY+0.1,WARP.zTop+0.05);
+  },2.15,lip,fixedPoint(0,WARP.topY+0.1,WARP.zTop+0.05));
 })();
-
-/* 関門8 壁登り＆ゴール */
-sign(8,"壁登り＆ゴール",-90);
-platform(0,-91.2,3.6,6.8,6.25); // 上段（-87.8〜-94.6）※壁手前まで
-platforms.pop();platforms.push({kind:"platform",x0:-1.8,x1:1.8,z0:-94,z1:-87.8,top:6.25});
-var WALL={z:-94,topY:11.45,half:2.0};
-(function(){
-  var wallTex=canvasTex(256,256,function(g){
-    g.fillStyle="#2a3d59";g.fillRect(0,0,256,256);
-    g.strokeStyle="rgba(140,190,235,.35)";g.lineWidth=3;
-    for(var i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,256);g.stroke();
-      g.beginPath();g.moveTo(0,i*64);g.lineTo(256,i*64);g.stroke();}
-  });
-  var wall=new THREE.Mesh(new THREE.BoxGeometry(4,5.6,1.1),
-    new THREE.MeshStandardMaterial({map:wallTex,roughness:0.7}));
-  wall.position.set(0,8.85,WALL.z-0.55);wall.castShadow=true;wall.receiveShadow=true;scene.add(wall);
-  var lip=cyl(0.06,0.06,4,MAT.orange,0,WALL.topY+0.08,WALL.z-0.1,10);
-  lip.rotation.z=Math.PI/2;
-  addGrab("edge",function(out){
-    return out.set(clamp(player.pos.x,-1.6,1.6),WALL.topY+0.12,WALL.z-0.1);
-  },1.75,lip);
-  platforms.push({kind:"platform",x0:-2,x1:2,z0:-95.1,z1:-94,top:11.65}); // 壁の上面
-  [[-0.85,7.75],[0.85,9.05],[-0.85,10.35]].forEach(function(h){
-    var hold=box(0.62,0.16,0.3,MAT.yellow,h[0],h[1],WALL.z+0.14);
-    addGrab("hold",fixedPoint(h[0],h[1]+0.08,WALL.z+0.2),1.65,hold);
-  });
-})();
-platform(0,-97.2,4,4.4,WALL.topY);
-platforms.pop();platforms.push({kind:"platform",x0:-2,x1:2,z0:-99.4,z1:-95.1,top:WALL.topY});
+platform(0,-98.2,4,3.2,WARP.topY); // ゴール台（-96.6〜-99.8）
 var goalBtn=(function(){
-  cyl(0.32,0.42,0.9,MAT.darkSteel,0,WALL.topY+0.45,GOAL_Z,14);
+  cyl(0.32,0.42,0.9,MAT.darkSteel,0,WARP.topY+0.45,GOAL_Z,14);
   var btn=cyl(0.34,0.34,0.2,new THREE.MeshStandardMaterial({color:0x7a0f08,emissive:0xff2a1a,emissiveIntensity:1.5,roughness:0.35}),
-    0,WALL.topY+0.98,GOAL_Z,20);
+    0,WARP.topY+0.98,GOAL_Z,20);
   var tex=canvasTex(512,128,function(g){g.fillStyle="#0a1e38";g.fillRect(0,0,512,128);
     g.strokeStyle="#ffd23e";g.lineWidth=7;g.strokeRect(7,7,498,114);
     g.fillStyle="#ffd23e";g.font="900 64px sans-serif";g.textAlign="center";
     g.fillText("GOAL",256,88);});
   var p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.85),
     new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.7,side:THREE.DoubleSide}));
-  p.position.set(0,WALL.topY+2.6,-99.2);scene.add(p);
-  [-1.9,1.9].forEach(function(x){cyl(0.08,0.08,3.4,MAT.steel,x,WALL.topY+1.7,-99.2,8);});
+  p.position.set(0,WARP.topY+2.6,-99.6);scene.add(p);
+  [-1.9,1.9].forEach(function(x){cyl(0.08,0.08,3.4,MAT.steel,x,WARP.topY+1.7,-99.6,8);});
   return btn;
 })();
+
+
+/* 掴める場所を示すマーカー（近づくと脈動する矢印） */
+grabbables.forEach(function(g){
+  var grp=new THREE.Group();
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(0.24,0.52,4),
+    new THREE.MeshStandardMaterial({color:0x8a5a05,emissive:0xffd23e,emissiveIntensity:1.8,roughness:0.4}));
+  cone.rotation.x=Math.PI;cone.rotation.y=Math.PI/4;grp.add(cone);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.045,8,28),
+    new THREE.MeshStandardMaterial({color:0x8a5a05,emissive:0xffd23e,emissiveIntensity:1.5,roughness:0.4}));
+  ring.position.y=-0.42;ring.rotation.x=Math.PI/2;grp.add(ring);
+  grp.visible=false;scene.add(grp);g.marker=grp;
+});
 
 /* ================= キャラクター ================= */
 function limb(r,len,mat){
@@ -957,7 +1031,7 @@ function tryGrab(){
   var length;
   if(kind==="rope"){
     anchor.copy(ROPE.anchor);
-    length=clamp(player.pos.distanceTo(anchor),3.4,4.9);
+    length=clamp(player.pos.distanceTo(anchor),3.2,4.2);
   }else if(kind==="hold"||kind==="edge"){
     length=clamp(found.dist,0.85,1.35);
   }else{
@@ -967,6 +1041,17 @@ function tryGrab(){
   player.grounded=false;
   SFX.grab();
   if(navigator.vibrate)navigator.vibrate(12);
+}
+function grabAssist(dt){
+  var best=null,bestD=1e9,bestPoint=null;
+  for(var i=0;i<grabbables.length;i++){
+    var g=grabbables[i];g.getPoint(_v1);
+    var d=_v1.distanceTo(player.pos);
+    if(d<g.radius+0.9&&d<bestD){bestD=d;best=g;bestPoint=_v1.clone();}
+  }
+  if(!best||best.kind==="edge")return;
+  _v2.copy(bestPoint).sub(player.pos).normalize();
+  player.vel.addScaledVector(_v2,16*dt);
 }
 function releaseGrab(boost){
   if(!player.grab)return;
@@ -984,22 +1069,21 @@ function releaseGrab(boost){
 }
 function startClimb(){
   var g=player.grab;if(!g||g.kind!=="edge")return;
-  var isWall=g.anchor.z<WARP.zTop-2;
   player.climbing=0.45;
   player.climbFrom=player.pos.clone();
   player.climbTo=new THREE.Vector3(
     clamp(player.pos.x,-1.4,1.4),
-    (isWall?WALL.topY:WARP.topY)+0.9,
+    WARP.topY+0.9,
     g.anchor.z-1.18);
-  player.grab=null;player.vel.set(0,0,0);
+  player.grab=null;player.vel.set(0,0,0);player.grabCooldown=1.2;
   SFX.grab();
 }
 
 /* ================= ゲーム進行 ================= */
 var $=function(id){return document.getElementById(id);};
 var controlsHTML=isTouch
-  ? "<b>左側タッチ</b>移動スティック　<b>右ドラッグ</b>視点　<b>ジャンプ</b>／<b>掴む</b>長押し"
-  : "<b>WASD</b>移動　<b>マウス</b>視点　<b>Space</b>ジャンプ<br><b>長押し</b>掴む（離すと放す）　<b>V</b>視点　<b>R</b>リトライ";
+  ? "<b>左タッチ</b>移動　<b>右ドラッグ</b>視点　<b>掴む</b>長押し"
+  : "<b>WASD</b>移動　<b>マウス</b>視点　<b>Space</b>跳ぶ　<b>長押し</b>掴む";
 $("controlsText").innerHTML=controlsHTML;
 
 // 進捗バーの目盛り
@@ -1030,7 +1114,7 @@ function resetRun(){
   resetStick();
   player.pos.set(START_POS.x,START_POS.y+0.9,START_POS.z);
   player.vel.set(0,0,0);
-  player.grab=null;player.climbing=0;player.grounded=true;
+  player.grab=null;player.climbing=0;player.grounded=true;player.warpEntrySet=false;player.prevGroundKind=null;
   player.grabCooldown=0;player.dead=0;player.facing=Math.PI;
   yaw=0;pitch=-0.05;
   timeLeft=TIME_LIMIT;runProg=0;curObstacle=0;lastBeepSec=-1;
@@ -1309,7 +1393,8 @@ window.addEventListener("keydown",function(e){
   }
   if(e.code==="Space"){
     if(state==="playing"){
-      if(player.grab&&player.grab.kind!=="edge")releaseGrab(true);
+      if(player.grab&&player.grab.kind==="edge")startClimb();
+      else if(player.grab)releaseGrab(true);
       else player.jumpBuf=0.13;
     }
   }
@@ -1335,7 +1420,8 @@ function bindHold(el,on,off){
 bindHold($("btnGrab"),function(){touchGrab=true;},function(){touchGrab=false;});
 bindHold($("btnJump"),function(){
   if(state==="playing"){
-    if(player.grab&&player.grab.kind!=="edge")releaseGrab(true);
+    if(player.grab&&player.grab.kind==="edge")startClimb();
+    else if(player.grab)releaseGrab(true);
     else player.jumpBuf=0.13;
   }
 });
@@ -1410,8 +1496,9 @@ function stepPlayer(dt){
 
   /* 掴み開始・解除 */
   if(grabHeld&&!player.grab)tryGrab();
+  if(grabHeld&&!player.grab&&!player.grounded)grabAssist(dt);
   if(!grabHeld&&player.grab)releaseGrab(false);
-  if(player.grab&&player.grab.kind==="edge"&&inp.f>0.55){startClimb();return;}
+  if(player.grab&&player.grab.kind==="edge"&&inp.f>0.35){startClimb();return;}
 
   var feetY=player.pos.y-0.9;
   var ground=groundAt(player.pos.x,player.pos.z,feetY);
@@ -1422,12 +1509,11 @@ function stepPlayer(dt){
     var grabPrevX=player.pos.x,grabPrevY=player.pos.y,grabPrevZ=player.pos.z;
     // レールは前後入力で手が進む
     if(g.kind==="rail"){
-      var slide=clamp(wish.z*-1,-1,1); // -Z方向が前進
-      g.anchor.z=clamp(g.anchor.z-slide*2.35*dt,RAIL.z0,RAIL.z1);
+      g.anchor.z=clamp(g.anchor.z-clamp(inp.f,-1,1)*2.35*dt,RAIL.z0,RAIL.z1);
     }
     // 重力＋振れを強める入力
     player.vel.y-=GRAV*dt;
-    var pump=(g.kind==="hold"||g.kind==="edge")?4.5:13.5;
+    var pump=g.kind==="rail"?0:((g.kind==="hold"||g.kind==="edge")?4.5:6.5);
     player.vel.addScaledVector(wish,pump*dt);
     // 空気抵抗（わずか）
     player.vel.multiplyScalar(Math.max(0,1-0.12*dt));
@@ -1441,11 +1527,12 @@ function stepPlayer(dt){
       var radial=player.vel.dot(_v1);
       player.vel.addScaledVector(_v1,-radial);
     }
+    if(g.kind==="rail")player.vel.multiplyScalar(Math.max(0,1-3.2*dt));
     player.grounded=false;
-    // 壁にめり込まない
-    if(player.pos.z<WALL.z+0.36&&player.pos.y-0.9<WALL.topY-0.2&&
-       Math.abs(player.pos.x)<WALL.half&&player.pos.y>5.4&&g.kind!=="edge"){
-      player.pos.z=WALL.z+0.36;
+    // そり立つ壁の裏へめり込まない（上端を掴んでいる間は除く）
+    if(player.pos.z<WARP.zTop+0.3&&player.pos.y-0.9<WARP.topY-0.35&&
+       Math.abs(player.pos.x)<WARP.half&&g.kind!=="edge"){
+      player.pos.z=WARP.zTop+0.3;
       if(player.vel.z<0)player.vel.z=0;
     }
     // 振れている間に足が足場の上面を跨いだら、そのまま着地する
@@ -1461,10 +1548,22 @@ function stepPlayer(dt){
   }else if(player.grounded&&ground){
     /* 地上移動 */
     var targetSpeed=RUN;
+    if(player.pos.z>WARP.zBase+0.5)player.warpEntrySet=false;
+    if(!player.warpEntrySet&&player.pos.z<=WARP.zBase+0.2&&player.pos.z>WARP.zBase-0.6){
+      player.warpEntry=Math.hypot(player.vel.x,player.vel.z);
+      player.warpEntrySet=true;
+    }
     if(ground.kind==="warp"){
       var t=clamp((WARP.zBase-player.pos.z)/(WARP.zBase-WARP.zTop),0,1);
-      // 上るほど失速し、やがて滑り落ちる。失速しきる前に跳んで縁を掴む
-      targetSpeed=RUN-7.6*t*t;
+      // 助走速度で登れる高さが決まる。足りなければ失速して滑り落ち、
+      // 全力助走なら上端近くで跳んで掴める（走り抜けはできない）
+      targetSpeed=(player.warpEntry||RUN)-11*t*t;
+    }
+    player.prevGroundKind=ground.kind;
+    if(ground.kind==="warp"&&inp.f<0.2){
+      // 壁で止まると滑り落ちる（助走し直せる）
+      var wt=clamp((WARP.zBase-player.pos.z)/(WARP.zBase-WARP.zTop),0,1);
+      wish.set(0,0,1);targetSpeed=1.5+4*wt;
     }
     var accel=ground.kind==="log"?26:34;
     player.vel.x+=(wish.x*targetSpeed-player.vel.x)*Math.min(1,accel*dt/Math.max(1,Math.abs(wish.x*targetSpeed-player.vel.x))*3.2);
@@ -1508,10 +1607,10 @@ function stepPlayer(dt){
     var prevFeet2=player.pos.y-0.9;
     var airPrevX=player.pos.x,airPrevY=player.pos.y,airPrevZ=player.pos.z;
     player.pos.addScaledVector(player.vel,dt);
-    // 最終壁への衝突
-    if(player.pos.z<WALL.z+0.36&&prevFeet2<WALL.topY-0.25&&
-       Math.abs(player.pos.x)<WALL.half&&player.pos.y>5.4){
-      player.pos.z=WALL.z+0.36;
+    // そり立つ壁の裏へのめり込み防止
+    if(player.pos.z<WARP.zTop+0.3&&prevFeet2<WARP.topY-0.35&&
+       Math.abs(player.pos.x)<WARP.half){
+      player.pos.z=WARP.zTop+0.3;
       if(player.vel.z<0)player.vel.z=0;
     }
     var g3=findLanding(airPrevX,airPrevY,airPrevZ,
@@ -1550,7 +1649,7 @@ function stepPlayer(dt){
 
   /* ゴール */
   var dx=player.pos.x,dz=player.pos.z-GOAL_Z;
-  if(Math.hypot(dx,dz)<1.15&&player.pos.y-0.9>WALL.topY-0.6){
+  if(Math.hypot(dx,dz)<1.15&&player.pos.y-0.9>WARP.topY-0.6){
     endRun(true);return;
   }
   /* 落水 */
@@ -1590,21 +1689,37 @@ function updateWorld(dt){
     ropeHandle.rotation.x=ra;
     positionRope(ROPE.anchor,ROPE.handle);
   }
-  goalBtn.position.y=WALL.topY+0.98+Math.sin(elapsed*3.2)*0.03;
+  goalBtn.position.y=WARP.topY+0.98+Math.sin(elapsed*3.2)*0.03;
   updateAudience();
   splash.update(dt);
-  // 掴める物のハイライトと、掴み操作の事前指示（画面下部に小さく）
+  // 掴める場所の発光・マーカーと、段階式の操作指示（画面下部）
   nearestGrab=(state==="playing"&&!player.grab)?findGrab():null;
-  var hint=(state==="playing")?grabInstruction():"";
-  if(hint!==lastHint){lastHint=hint;$("grabHint").textContent=hint;}
+  var hint=(state==="playing")?grabInstruction():null;
+  var hintKey=hint?(hint.main+"|"+hint.sub+"|"+(hint.urgent?1:0)):"";
+  if(hintKey!==lastHint){
+    lastHint=hintKey;
+    $("hintMain").textContent=hint?hint.main:"";
+    $("hintSub").textContent=hint?hint.sub:"";
+    $("grabHint").classList.toggle("urgent",!!(hint&&hint.urgent));
+  }
   $("grabHint").style.opacity=hint?"1":"0";
   grabbables.forEach(function(g){
-    if(!g.mesh||!g.mesh.material.emissive)return;
-    var hot=nearestGrab&&nearestGrab.g===g;
-    if(g.mesh.material===MAT.orange||g.mesh.material===MAT.yellow){
-      g.mesh.material=g.mesh.material; // 共有マテリアルは変えない
+    g.markerPoint(_v1);
+    var dist=_v1.distanceTo(player.pos);
+    var show=state==="playing"&&!player.grab&&dist<11&&player.pos.z>_v1.z-2.5;
+    if(g.marker){
+      g.marker.visible=show;
+      if(show){
+        var bob=Math.sin(elapsed*5)*0.09;
+        g.marker.position.set(_v1.x,_v1.y+1.0+bob,_v1.z);
+        g.marker.scale.setScalar(1+Math.sin(elapsed*5)*0.13);
+      }
     }
-    g.mesh.scale.setScalar(hot?1.14:1);
+    if(g.mesh&&g.mesh.material.emissive){
+      var hot=nearestGrab&&nearestGrab.g===g;
+      g.mesh.material.emissiveIntensity=show?(hot?2.4:1.5+Math.sin(elapsed*5)*0.55):0.85;
+      g.mesh.scale.setScalar(hot?1.14:1);
+    }
   });
   // 照明は選手を追う
   flood.position.set(player.pos.x+14,26,player.pos.z+12);
@@ -1612,25 +1727,44 @@ function updateWorld(dt){
 }
 var lastHint="";
 function grabInstruction(){
-  if(player.climbing>0)return "";
-  var grabWord=isTouch?"「掴む」を長押し":"長押しで掴む";
+  if(player.climbing>0)return null;
+  var grabHold=isTouch?"「掴む」を長押し":"マウス長押し";
+  var jumpThenGrab=isTouch?"ジャンプ → 「掴む」長押し":"Spaceで跳ぶ → マウス長押し";
   if(player.grab){
     var k=player.grab.kind;
-    if(k==="edge")return isTouch?"スティック前で登る":"Wで登る";
-    if(k==="rail")return isTouch?"スティック前で進む・離して降りる":"Wで進む・離して降りる";
-    if(k==="hold")return isTouch?"「ジャンプ」で次のホールドへ":"Spaceで次のホールドへ";
-    return "離して飛ぶ";
+    if(k==="edge")return {main:"登り切る！",urgent:true,
+      sub:isTouch?"「掴む」長押しのままスティック前へ":"長押しのまま W で前進"};
+    if(k==="rail"){
+      if(player.grab.anchor.z<=RAIL.z0+0.35)
+        return {main:"ジャンプで台へ飛ぶ",sub:isTouch?"「ジャンプ」を押す":"Spaceを押す",urgent:true};
+      return {main:"前へ進んで移動",sub:(isTouch?"長押しのままスティック前へ":"長押しのまま W で前進")+" → 端でジャンプ"};
+    }
+    if(player.vel.z<-2.0&&player.vel.y>(k==="rope"?2.4:1.4)&&player.pos.z<player.grab.anchor.z-0.6)
+      return {main:"今！離す",sub:"指を離して前に飛ぶ",urgent:true};
+    return {main:"振れている…",sub:"前に大きく振れたら離す"};
   }
-  if(nearestGrab)return grabWord;
+  if(nearestGrab)return {main:"今！掴む",sub:grabHold,urgent:true};
   var z=player.pos.z,y=player.pos.y;
-  if(z<-43.8&&z>-49.8)return "跳んで"+grabWord;                    // 関門4 バー
-  if(z<=-51.5&&z>-56.6)return "跳んで"+grabWord+"・前進で移動";    // 関門5 レール
-  if(z<=-67.2&&z>-74.4)return "跳んで"+grabWord;                    // 関門6 ロープ
-  if(z<=-80.5&&z>-88.0&&y<7.2)                                     // 関門7 反り返る壁の縁
-    return isTouch?"頂点で跳んで「掴む」長押し→スティック前で登る"
-                  :"頂点で跳んで長押し→Wで登る";
-  if(z<=-88.0&&y<11.9)return "跳んで"+grabWord;                     // 関門8 ホールド
-  return "";
+  if(z<-43.5&&z>-48.6&&y<5.4)
+    return {main:"① ジャンプ　② 空中でバーを掴む",sub:jumpThenGrab+" → 振れたら離す"};
+  if(z<=-51.5&&z>-55.6&&y<5.4)
+    return {main:"① ジャンプ　② レールを掴む",sub:jumpThenGrab+" → 前進で移動"};
+  if(z<=-67.2&&z>-73.6&&y<6.2)
+    return {main:"① ジャンプ　② ロープを掴む",sub:jumpThenGrab+" → 振れたら離す"};
+  if(z<=-88.0&&z>WARP.zBase&&y<4.2){
+    var speed=Math.hypot(player.vel.x,player.vel.z);
+    if(speed>=5)return {main:"助走OK！そのまま壁を駆け上がる",sub:"上端で "+grabHold+" → 前進で登り切る"};
+    return {main:"助走をつけて壁を駆け上がる",sub:"全力で前へ → 上端で "+grabHold};
+  }
+  if(z<=WARP.zBase&&z>WARP.zTop-0.6&&y<WARP.topY+0.9){
+    var t=(WARP.zBase-z)/(WARP.zBase-WARP.zTop);
+    if(player.grounded&&Math.hypot(player.vel.x,player.vel.z)<1.2&&t<0.85)
+      return {main:"勢い不足！一度戻って助走",sub:"後ろへ戻り、全力で駆け上がる"};
+    if(t>0.5||!player.grounded)
+      return {main:"上端を掴む！",sub:(isTouch?"ジャンプ → ":"Spaceで跳ぶ → ")+grabHold+" → 前進で登り切る",urgent:true};
+    return {main:"止まらず駆け上がる",sub:"上端で跳んで "+grabHold};
+  }
+  return null;
 }
 var _ropeDir=new THREE.Vector3();
 function positionRope(a,b){
@@ -1730,8 +1864,8 @@ function updateCamera(dt){
     var desired=player.pos.clone().addScaledVector(back,dist);
     desired.y=Math.max(desired.y,0.75);
     // 最終壁の裏へめり込まない
-    if(player.pos.z>WALL.z&&desired.z<WALL.z+0.4&&desired.y<WALL.topY+1)
-      desired.z=WALL.z+0.4;
+    if(player.pos.z>WARP.zTop&&desired.z<WARP.zTop+0.4&&desired.y<WARP.topY+1)
+      desired.z=WARP.zTop+0.4;
     camPos.lerp(desired,Math.min(1,dt*(state==="ended"?3:14)));
     camera.position.copy(camPos);
     _v1.copy(player.pos);_v1.y+=0.55;
@@ -1796,6 +1930,12 @@ window.__kanzen={
   grounded:function(){return player.grounded;},
   timeLeft:function(){return timeLeft;},
   hint:function(){return $("grabHint").textContent;},
+  setKey:function(code,on){keys[code]=!!on;},
+  pressJump:function(){
+    if(player.grab&&player.grab.kind==="edge")startClimb();
+    else if(player.grab)releaseGrab(true);
+    else player.jumpBuf=0.13;
+  },
   step:function(sec){var n=Math.round(sec*240);
     for(var i=0;i<n&&state==="playing";i++)stepPlayer(1/240);},
   setYaw:function(v){yaw=v;},
